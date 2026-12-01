@@ -1,0 +1,89 @@
+const paths={
+ pen:'M4 20l5-1 11-11-4-4L5 15z M13 7l4 4 M4 22h16',plus:'M12 5v14M5 12h14',search:'M21 21l-5-5M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0',book:'M12 5c-3-2-6-2-10-1v15c4-1 7-1 10 1 3-2 6-2 10-1V4c-4-1-7-1-10 1zm0 0v15',star:'m12 3 2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.5l-5.7 3.1 1.1-6.4-4.6-4.5 6.4-.9z',file:'M5 3h9l5 5v13H5zM14 3v6h5M8 13h8M8 16h6',list:'M4 6h16M7 12h13M10 18h10',settings:'M4 6h9m4 0h3M4 12h3m4 0h9M4 18h10m4 0h2M13 3v6M8 9v6M15 15v6',upload:'M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5',down:'M12 3v13m-5-5 5 5 5-5M4 16v4h16v-4',eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7zm13 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0',split:'M3 4h18v16H3zM12 4v16',check:'m4 13 4 4L19 6',calendar:'M4 5h16v16H4zM8 3v4m8-4v4M4 10h16',clock:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 6v6l4 2',left:'m14 6-6 6 6 6',menu:'M3 6h18M3 12h18M3 18h18',close:'M5 5l14 14M19 5 5 19',folder:'M3 7V5h7l2 3h9v12H3z',text:'M4 5h16M8 10h12M5 15h15M10 20h10',quote:'M6 8h4v6H5l-1 4m10-10h4v6h-5l-1 4'};
+const icon=n=>'<svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[n]+'"/></svg>';
+const escapeText=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const initial=[
+ ['هنرِ آهسته نوشتن','یادداشت',`نوشتن، فرصتی برای مکث کردن است. در میان شلوغی روزمره، گاهی کافی‌ست صفحه‌ای تازه باز کنیم و بگذاریم کلمه‌ها با ریتم خودشان کنار هم بنشینند.
+
+## فضایی برای تمرکز
+
+پیش از آن‌که اولین جمله را بنویسید، کمی به فضای اطرافتان نگاه کنید. نور ملایم، یک فنجان چای و صفحه‌ای خلوت، شروع خوبی برای یک یادداشت تازه‌اند.
+
+> «آرام‌تر که می‌نویسیم، صدای فکرهایمان را واضح‌تر می‌شنویم.»
+
+## از یک جمله شروع کنید
+
+لازم نیست از همان ابتدا همه‌چیز روشن باشد. یک جمله دربارهٔ چیزی که امروز دیدید بنویسید. فردا که به آن برگردید، شاید همان جمله آغاز نوشته‌ای بلندتر باشد.`],
+ ['راهنمای مارک‌داون','راهنما','با چند نشانهٔ ساده به نوشته‌ها ساختار بدهید.\n\n## نشانه‌های پرکاربرد\n\n- برای عنوان از `#` استفاده کنید.\n- واژه‌ها را با دو ستاره **پررنگ** کنید.\n- با یک خط خالی، بند تازه‌ای بسازید.\n\n## نمونهٔ کد\n\n```js\nconst greeting = "سلام";\n```'],
+ ['ایده‌های پراکنده','یادداشت','## برای روزهای بعد\n\n- نوشتن دربارهٔ یک مسیر آشنا\n- ثبت گفت‌وگویی که در ذهن مانده است\n- برگشتن به کتابی نیمه‌تمام'],
+ ['دفترچهٔ سفر','سفرنامه','## جادهٔ شمال\n\nصبح زود راه افتادیم. هنوز مه روی دامنه نشسته بود و از پنجره بوی خاک می‌آمد.'],
+ ['فهرست کتاب‌ها','فهرست','## برای خواندن\n\n- گلستان\n- هشت کتاب\n- قصه‌های مجید']
+];
+const key='rastnegar-v1';let restored;try{restored=JSON.parse(localStorage.getItem(key))}catch{}
+let docs=Array.isArray(restored?.docs)&&restored.docs.length?restored.docs:initial.map(([name,category,body],i)=>({id:'sample'+i,body:'# '+name+'\n\n'+body,category,date:Date.now()-i*86400000,fav:i===1,cover:i===0}));
+let active=docs.find(d=>d.id===restored?.active)||docs[0],prefs={theme:'warm',font:'Vazir',size:17,...restored?.prefs},mode='read',filter='all',query='',stored=true;
+const $=s=>document.querySelector(s),fa=n=>Number(n).toLocaleString('fa-IR'),date=n=>new Date(n).toLocaleDateString('fa-IR',{day:'numeric',month:'long',year:'numeric'}),title=d=>d.body.match(/^#\s+(.+)$/m)?.[1]||d.body.split('\n').find(s=>s.trim())?.slice(0,60)||'نوشتهٔ بی‌عنوان';
+const btn=(act,ic,label,classes='')=>'<button class="iconbtn '+classes+'" data-act="'+act+'" title="'+label+'" aria-label="'+label+'">'+icon(ic)+'</button>';
+function persist(){try{localStorage.setItem(key,JSON.stringify({docs,active:active.id,prefs}));stored=true}catch{stored=false}status()}
+function appearance(){document.body.dataset.theme=prefs.theme;document.documentElement.style.setProperty('--readfont',prefs.font==='Vazir'?'var(--font)':prefs.font+', Tahoma, sans-serif');document.documentElement.style.setProperty('--size',prefs.size+'px')}
+function shell(){ $('#app').innerHTML=`<div class="layout"><button class="menuveil" data-act="menu" aria-label="بستن فهرست"></button><aside class="side"><div class="brand"><span class="mark">${icon('pen')}</span><div><strong>راست‌نگار</strong><small>ویرایشگر مارک‌داون فارسی</small></div></div><button class="new" data-act="new">${icon('plus')}نوشتهٔ تازه</button><label class="search">${icon('search')}<input aria-label="جست‌وجو در نوشته‌ها" placeholder="جست‌وجو در نوشته‌ها…"><kbd class="key">/</kbd></label><p class="sectiontitle">کتابخانه</p><div id="filters"></div><hr class="rule"><div class="sidehead"><span class="sectiontitle">نوشته‌های من</span>${icon('list')}</div><div class="entries"></div><div class="sidebottom"><button data-act="import">${icon('upload')}ورود فایل مارک‌داون</button><button data-act="settings">${icon('settings')}تنظیمات نمایش</button></div></aside><main class="main"><header class="top"><div class="crumb">${btn('menu','menu','فهرست نوشته‌ها','mobile')}${icon('folder')}<span>فضای شخصی</span>${icon('left')}<b id="crumb"></b></div><div class="actions">${btn('fav','star','نشان‌کردن نوشته')}${btn('export','down','دریافت فایل مارک‌داون')}${btn('settings','settings','تنظیمات نمایش')}</div></header><div class="toolbar"><div class="tabs"></div>${readingDirectionButton()}<span class="saved" role="status"></span></div><div class="work"></div><footer class="foot"><span class="hint"><i class="dot"></i>ذخیرهٔ محلی <span>·</span> <span id="words"></span></span><span class="hint"><bdi>Markdown</bdi><span>·</span>فارسی ${icon('text')}</span></footer></main></div><dialog></dialog><input id="import" type="file" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden>`;appearance();refresh();$('.search input').oninput=e=>{query=e.target.value;side()};$('#import').onchange=importFile}
+function side(){$('#filters').innerHTML=[['all','book','همهٔ نوشته‌ها',docs.length],['fav','star','نشان‌شده‌ها',docs.filter(d=>d.fav).length]].map(([id,ic,name,n])=>'<button class="lib '+(filter===id?'on':'')+'" data-filter="'+id+'">'+icon(ic)+name+'<span class="count">'+fa(n)+'</span></button>').join('');const results=docs.filter(d=>(filter==='all'||d.fav)&&d.body.toLowerCase().includes(query.toLowerCase()));$('.entries').innerHTML=results.map(d=>'<button class="entry '+(active===d?'sel':'')+'" data-id="'+escapeText(d.id)+'">'+icon('file')+'<span><strong>'+escapeText(title(d))+'</strong><small>'+date(d.date)+'</small></span></button>').join('')||'<div class="empty">نوشته‌ای پیدا نشد.</div>'}
+function status(){if(!$('.saved'))return;$('.saved').innerHTML=icon(stored?'check':'file')+(stored?'ذخیره شده':'ذخیره نشد؛ فایل را دریافت کنید');$('#words').textContent=fa(count())+' واژه'}
+function count(){return(active.body.match(/[\p{L}\p{N}][\p{L}\p{N}\u200c]*/gu)||[]).length}
+function labels(){$('#crumb').textContent=title(active);const b=$('[data-act=fav]');b.classList.toggle('active',active.fav);b.setAttribute('aria-pressed',!!active.fav);b.title=active.fav?'برداشتن نشان':'نشان‌کردن نوشته';side();status()}
+function article() {
+  const area = $('.reader');
+  if (!area) return;
+  const fragment = renderMarkdown(active.body);
+  const first = fragment.firstElementChild;
+  const heading = first?.tagName === 'H1' ? first : null;
+  area.innerHTML = '<article class="paper"><div class="label">' + escapeText(active.category) +
+    '</div><h1 dir="auto"></h1><div class="meta"><span>' + icon('calendar') + date(active.date) +
+    '</span>·<span>' + icon('clock') + fa(Math.max(1, Math.ceil(count()/180))) +
+    ' دقیقه مطالعه</span></div>' + (active.cover ? '<canvas class="landscape" width="1400" height="260" role="img" aria-label="تصویرسازی کوه‌های مه‌آلود و کاج‌ها زیر آفتاب"></canvas>' : '') +
+    '<div class="prose"></div></article>';
+  const displayTitle = area.querySelector('h1');
+  if (heading) {
+    displayTitle.append(...heading.childNodes);
+    heading.remove();
+  } else {
+    displayTitle.textContent = title(active);
+  }
+  area.querySelector('.prose').append(fragment);
+  prepareReadingBlocks(area.querySelector('.paper'));
+  if (active.cover) landscape($('.landscape'));
+}
+function refresh(){labels();$('.tabs').innerHTML=[['read','eye','مطالعه'],['edit','pen','ویرایش'],['split','split','نمای دوگانه']].map(([m,i,n])=>'<button class="tab '+(mode===m?'sel':'')+'" data-mode="'+m+'" aria-pressed="'+(mode===m)+'">'+icon(i)+n+'</button>').join('');const work=$('.work');work.classList.toggle('split',mode==='split');work.innerHTML=(mode!=='read'?'<div class="editor">'+formatToolbar()+'<textarea dir="auto" aria-label="متن مارک‌داون" spellcheck="false"></textarea></div>':'')+(mode!=='edit'?'<section class="reader"></section>':'');const ed=$('.editor textarea');if(ed){ed.value=active.body;ed.oninput=()=>{active.body=ed.value;active.date=Date.now();persist();labels();article()}}article()}
+function landscape(canvas){const c=canvas.getContext('2d'),w=1400,h=260;let seed=231;const rnd=()=>((seed=seed*16807%2147483647)/2147483647);c.fillStyle='#ece9da';c.fillRect(0,0,w,h);c.fillStyle='#bf7050';c.beginPath();c.arc(410,65,32,0,7);c.fill();function ridge(y,a,f,color,phase){c.beginPath();c.moveTo(0,h);for(let x=0;x<=w;x+=3){const z=y+a*(Math.sin(x*f+phase)+.39*Math.sin(x*f*2.2+phase)+.15*Math.sin(x*f*5.2))+(rnd()-.5)*3;c.lineTo(x,z)}c.lineTo(w,h);c.closePath();c.fillStyle=color;c.fill()}ridge(131,41,.008,'#c6cabc',2);ridge(153,36,.009,'#a8b3a3',.3);ridge(177,33,.006,'#849789',.6);ridge(200,28,.009,'#627a6c',4);function tree(x,y,s,col){c.fillStyle=col;c.beginPath();c.moveTo(x,y-s);for(let i=1;i<=7;i++){c.lineTo(x+s*.15*i/7,y-s+s*.119*i);c.lineTo(x+s*.068*i/7,y-s+s*.111*i)}c.lineTo(x+2,y);c.lineTo(x-2,y);for(let i=7;i>=1;i--){c.lineTo(x-s*.15*i/7,y-s+s*.119*i);c.lineTo(x-s*.05*i/7,y-s+s*.107*i)}c.closePath();c.fill()}for(let i=0;i<650;i++){let x=rnd()*w,y=224+26*Math.sin(x*.006-.9);tree(x,y,7+rnd()*17,'#677c6c')}ridge(233,22,.006,'#4e6657',-.9);for(let i=0;i<320;i++){let x=rnd()*w;let edge=Math.pow(Math.abs(x-700)/700,2);tree(x,277+rnd()*12,12+edge*(25+rnd()*80),'#3d5648')}for(let i=0;i<29000;i++){c.fillStyle=rnd()>.5?'#ffffff15':'#3c342613';c.fillRect(rnd()*w,rnd()*h,1+rnd(),1)}c.strokeStyle='#535f51';c.lineWidth=1.8;for(let i=0;i<3;i++){let x=482+i*19,y=48+Math.sin(i*2)*8;c.beginPath();c.moveTo(x-5,y-2);c.quadraticCurveTo(x-2,y-3,x,y);c.quadraticCurveTo(x+2,y-4,x+6,y-4);c.stroke()}}
+function newDoc(body,category='یادداشت'){active={id:crypto.randomUUID(),body,category,date:Date.now(),fav:false,cover:false};docs.unshift(active);filter='all';query='';$('.search input').value='';document.body.classList.remove('opened');persist();refresh()}
+async function importFile(e){const f=e.target.files[0];if(!f)return;try{const content=await f.text();mode='read';newDoc(content.replace(/^\uFEFF/,''),'فایل واردشده');if(!content.trim())active.body='';}catch{alert('خواندن فایل ممکن نشد.')}e.target.value=''}
+function download(){const url=URL.createObjectURL(new Blob([active.body],{type:'text/markdown;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=title(active).replace(/[<>:"/\\|?*\x00-\x1f]/g,'-').slice(0,120)+'.md';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function settings() {
+  const dlg = $('dialog');
+  dlg.setAttribute('aria-label', 'تنظیمات نمایش');
+  const themes = [['warm', 'کاغذی'], ['white', 'روشن'], ['dark', 'تیره']];
+  const buttons = themes.map(([id, label]) =>
+    '<button data-theme-choice="' + id + '" class="' + (prefs.theme === id ? 'sel' : '') + '">' + label + '</button>'
+  ).join('');
+  dlg.innerHTML = '<header>تنظیمات نمایش' + btn('close', 'close', 'بستن') + '</header>' +
+    '<label>رنگ صفحه</label><div class="themes">' + buttons + '</div>' +
+    '<label for="font">قلم نوشته</label><select id="font"></select>' +
+    '<label for="size">اندازهٔ قلم · <span id="sizeval">' + fa(prefs.size) + '</span></label>' +
+    '<input type="range" id="size" min="14" max="26" value="' + prefs.size + '">' +
+    '<p class="font-preview" aria-label="نمونهٔ قلم">چشم‌ها را باید شست، جور دیگر باید دید.<br>یک صفحه، ۱۲۳ واژه و کمی آرامش.</p>';
+  populateWritingFonts($('#font'), prefs.font);
+  $('#font').onchange = e => {
+    prefs.font = e.target.value;
+    appearance();
+    persist();
+  };
+  $('#size').oninput = e => {
+    prefs.size = Number(e.target.value);
+    $('#sizeval').textContent = fa(prefs.size);
+    appearance();
+    persist();
+  };
+  if (!dlg.open) dlg.showModal();
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.mode){mode=d.mode;refresh()}else if(d.id){active=docs.find(doc=>doc.id===d.id);document.body.classList.remove('opened');persist();refresh()}else if(d.filter){filter=d.filter;side()}else if(d.themeChoice){prefs.theme=d.themeChoice;appearance();persist();settings()}else if(d.format){format(d.format)}else switch(d.act){case 'menu':document.body.classList.toggle('opened');break;case 'settings':settings();break;case 'close':$('dialog').close();break;case 'import':$('#import').click();break;case 'export':download();break;case 'fav':active.fav=!active.fav;persist();labels();break;case 'new':mode='edit';newDoc('# نوشتهٔ بی‌عنوان\n\n');$('textarea').focus();$('textarea').setSelectionRange(2,$('textarea').value.indexOf('\n'));break}});
+document.addEventListener('keydown',e=>{if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!$('dialog').open&&!['TEXTAREA','INPUT','SELECT'].includes(document.activeElement.tagName)){e.preventDefault();if(innerWidth<=720)document.body.classList.add('opened');$('.search input').focus()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();persist()}});
