@@ -36,8 +36,8 @@ function upgradeGuide() {
   }
   return true;
 }
-let active=docs.find(d=>d.id===restored?.active)||docs[0],prefs={theme:'warm',font:'Vazir',size:17,dockPinned:true,...restored?.prefs},mode=docs.length?'read':'library',filter='all',query='',stored=true;
-const $=s=>document.querySelector(s),fa=n=>Number(n).toLocaleString('fa-IR'),date=n=>new Date(n).toLocaleDateString('fa-IR',{day:'numeric',month:'long',year:'numeric'}),title=d=>d.body.match(/^#\s+(.+)$/m)?.[1]||d.body.split('\n').find(s=>s.trim())?.slice(0,60)||'نوشتهٔ بی‌عنوان';
+let active=docs.find(d=>d.id===restored?.active)||docs[0],prefs={theme:'warm',font:'Vazir',size:17,dockPinned:true,wide:false,coverColors:true,...restored?.prefs},mode=docs.length?'read':'library',filter='all',query='',stored=true;
+const $=s=>document.querySelector(s),fa=n=>Number(n).toLocaleString('fa-IR'),date=n=>new Date(n).toLocaleDateString('fa-IR',{day:'numeric',month:'long',year:'numeric'}),title=d=>d.body.match(/^#\s+(.+)$/m)?.[1]||d.fileName?.replace(/\.(md|markdown|txt)$/i,'')||d.body.split('\n').find(s=>s.trim())?.slice(0,60)||'نوشتهٔ بی‌عنوان';
 const btn=(act,ic,label,classes='')=>'<button class="iconbtn '+classes+'" data-act="'+act+'" title="'+label+'" aria-label="'+label+'">'+icon(ic)+'</button>';
 function persist(){try{localStorage.setItem(key,JSON.stringify({docs,active:active?.id ?? null,prefs}));stored=true}catch{stored=false}status()}
 function appearance(){document.body.dataset.theme=prefs.theme;document.documentElement.style.setProperty('--readfont',prefs.font==='Vazir'?'var(--font)':prefs.font+', Tahoma, sans-serif');document.documentElement.style.setProperty('--size',prefs.size+'px')}
@@ -48,21 +48,20 @@ function shell() {
       <div class="tabs" aria-label="نمای نوشته"></div>
       <div class="head-actions">${readingDirectionButton()}${btn('fav','star','نشان‌کردن نوشته')}${btn('export','down','دریافت فایل مارک‌داون')}</div>
     </header>
-    <div class="doc-bar"><div class="crumb"><button data-act="library" class="library-link">${icon('book')}کتابخانه</button>${icon('left')}<b id="crumb"></b></div><label class="cover-choice">کاور <select id="cover-choice" aria-label="کاور نوشته"><option value="none">بدون کاور</option><option value="forest">جنگل مه‌آلود</option><option value="sunset">غروب کوهستان</option><option value="blue">کوهستان آبی</option></select></label><span class="saved" role="status"></span></div>
+    <div class="doc-bar"><div class="crumb"><button data-act="library" class="library-link">${icon('book')}کتابخانه</button>${icon('left')}<b id="crumb"></b></div><button type="button" class="width-toggle" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24"><path d="M3 5v14m18-14v14M6 12h12m-9-3-3 3 3 3m6-6 3 3-3 3"/></svg>تمام‌عرض</button><span class="saved" role="status"></span></div>
     <div class="work" tabindex="-1"></div>
     <footer class="desk-status"><span id="words"></span><span lang="en">Markdown</span></footer>
-  </main>${dockMarkup()}<dialog></dialog><input id="import" type="file" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden>`;
+  </main>${dockMarkup()}<dialog></dialog><div id="drop-hint" hidden>${icon('upload')}فایل را رها کنید تا باز شود</div><input multiple id="import" type="file" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden>`;
   appearance();
   connectDock();
   const upgraded = upgradeGuide();
   refresh();
   if (upgraded) persist();
-  $('#import').onchange = importFile;
-  $('#cover-choice').onchange = event => {
-    if (!active) return;
-    active.cover = event.target.value === 'none' ? false : event.target.value;
+  connectFileImport();
+  $('.width-toggle').onclick = () => {
+    prefs.wide = !prefs.wide;
+    applyReadingWidth();
     persist();
-    article();
   };
 }
 function side(){ renderSearchResults(); }
@@ -75,7 +74,6 @@ function labels() {
   favorite.setAttribute('aria-pressed', !!active?.fav);
   favorite.title = active?.fav ? 'برداشتن نشان' : 'نشان‌کردن نوشته';
   favorite.setAttribute('aria-label', favorite.title);
-  $('#cover-choice').value = active?.cover === true ? 'forest' : active?.cover || 'none';
   side();
   status();
 }
@@ -88,7 +86,7 @@ function article() {
   area.innerHTML = '<article class="paper"><div class="label">' + escapeText(active.category) +
     '</div><h1 dir="auto"></h1><div class="meta"><span>' + icon('calendar') + date(active.date) +
     '</span>·<span>' + icon('clock') + fa(Math.max(1, Math.ceil(count()/180))) +
-    ' دقیقه مطالعه</span></div>' + (active.cover ? '<canvas class="landscape" width="1400" height="260" role="img" aria-label="تصویرسازی کوه‌های مه‌آلود و کاج‌ها زیر آفتاب"></canvas>' : '') +
+    ' دقیقه مطالعه</span></div>' +
     '<div class="prose"></div></article>';
   const displayTitle = area.querySelector('h1');
   if (heading) {
@@ -99,12 +97,13 @@ function article() {
   }
   area.querySelector('.prose').append(fragment);
   prepareReadingBlocks(area.querySelector('.paper'));
-  if (active.cover) {
-    const canvas = $('.landscape');
-    canvas.dataset.palette = active.cover === true ? 'forest' : active.cover;
-    canvas.setAttribute('aria-label', $('#cover-choice').selectedOptions[0].textContent);
-    landscape(canvas);
+  for (const table of area.querySelectorAll('.prose table')) {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'table-scroll';
+    table.replaceWith(wrapper);
+    wrapper.append(table);
   }
+  if (currentCover()) area.querySelector('.prose').before(coverCanvas(currentCover()));
 }
 function confirmDelete(id) {
   const doc = docs.find(item => item.id === id);
@@ -144,17 +143,57 @@ function showLibrary() {
     '</header>'+(rows ? '<ul>'+rows+'</ul>' : '<p>هنوز نوشته‌ای در کتابخانه ندارید.</p><button class="new" data-act="new">نوشتهٔ تازه</button>')+'</section>';
   $('#crumb').textContent = 'نوشته‌های من';
 }
-function refresh(){updateDockMode();labels();if(mode==='library'){showLibrary();return}$('.tabs').innerHTML=[['read','eye','مطالعه'],['edit','pen','ویرایش'],['split','split','نمای دوگانه']].map(([m,i,n])=>'<button class="tab '+(mode===m?'sel':'')+'" data-mode="'+m+'" aria-pressed="'+(mode===m)+'">'+icon(i)+n+'</button>').join('');const work=$('.work');work.classList.toggle('split',mode==='split');work.innerHTML=(mode!=='read'?'<div class="editor">'+formatToolbar()+'<textarea dir="auto" aria-label="متن مارک‌داون" spellcheck="false"></textarea></div>':'')+(mode!=='edit'?'<section class="reader"></section>':'');const ed=$('.editor textarea');if(ed){ed.value=active.body;ed.oninput=()=>{active.body=ed.value;active.date=Date.now();persist();labels();article()}}article()}
-const landscapePalettes = {
-  forest: ["#ece9da","#bf7050","#c6cabc","#a8b3a3","#849789","#627a6c","#677c6c","#4e6657","#3d5648"],
-  sunset: ['#f6e3c9','#d46a46','#d9baaa','#c39984','#a87e79','#916a66','#84655d','#715950','#584941'],
-  blue: ['#e2ebef','#d3b482','#bacbd5','#9eb6c5','#7f9eb0','#647f92','#597787','#4a6372','#3b5261']
-};
-function landscape(canvas){
-  const colors = landscapePalettes[canvas.dataset.palette] || landscapePalettes.forest;
-const c=canvas.getContext('2d'),w=1400,h=260;let seed=231;const rnd=()=>((seed=seed*16807%2147483647)/2147483647);c.fillStyle=colors[0];c.fillRect(0,0,w,h);c.fillStyle=colors[1];c.beginPath();c.arc(410,65,32,0,7);c.fill();function ridge(y,a,f,color,phase){c.beginPath();c.moveTo(0,h);for(let x=0;x<=w;x+=3){const z=y+a*(Math.sin(x*f+phase)+.39*Math.sin(x*f*2.2+phase)+.15*Math.sin(x*f*5.2))+(rnd()-.5)*3;c.lineTo(x,z)}c.lineTo(w,h);c.closePath();c.fillStyle=color;c.fill()}ridge(131,41,.008,colors[2],2);ridge(153,36,.009,colors[3],.3);ridge(177,33,.006,colors[4],.6);ridge(200,28,.009,colors[5],4);function tree(x,y,s,col){c.fillStyle=col;c.beginPath();c.moveTo(x,y-s);for(let i=1;i<=7;i++){c.lineTo(x+s*.15*i/7,y-s+s*.119*i);c.lineTo(x+s*.068*i/7,y-s+s*.111*i)}c.lineTo(x+2,y);c.lineTo(x-2,y);for(let i=7;i>=1;i--){c.lineTo(x-s*.15*i/7,y-s+s*.119*i);c.lineTo(x-s*.05*i/7,y-s+s*.107*i)}c.closePath();c.fill()}for(let i=0;i<650;i++){let x=rnd()*w,y=224+26*Math.sin(x*.006-.9);tree(x,y,7+rnd()*17,colors[6])}ridge(233,22,.006,colors[7],-.9);for(let i=0;i<320;i++){let x=rnd()*w;let edge=Math.pow(Math.abs(x-700)/700,2);tree(x,277+rnd()*12,12+edge*(25+rnd()*80),colors[8])}for(let i=0;i<29000;i++){c.fillStyle=rnd()>.5?'#ffffff15':'#3c342613';c.fillRect(rnd()*w,rnd()*h,1+rnd(),1)}c.strokeStyle='#535f51';c.lineWidth=1.8;for(let i=0;i<3;i++){let x=482+i*19,y=48+Math.sin(i*2)*8;c.beginPath();c.moveTo(x-5,y-2);c.quadraticCurveTo(x-2,y-3,x,y);c.quadraticCurveTo(x+2,y-4,x+6,y-4);c.stroke()}}
-function newDoc(body,category='یادداشت'){active={id:crypto.randomUUID(),body,category,date:Date.now(),fav:false,cover:false};docs.unshift(active);filter='all';query='';$('.search input').value='';dismissSearch();persist();refresh()}
-async function importFile(e){const f=e.target.files[0];if(!f)return;try{const content=await f.text();mode='read';newDoc(content.replace(/^\uFEFF/,''),'فایل واردشده');if(!content.trim())active.body='';}catch{alert('خواندن فایل ممکن نشد.')}e.target.value=''}
+function applyReadingWidth() {
+  document.body.classList.toggle('wide-reading', prefs.wide);
+  $('.width-toggle').setAttribute('aria-pressed', String(prefs.wide));
+}
+
+function refresh() {
+  updateDockMode();
+  applyReadingWidth();
+  applyCoverColors();
+  labels();
+  if (mode === 'library') { showLibrary(); return; }
+  $('.tabs').innerHTML = [['read','eye','مطالعه'],['edit','pen','ویرایش'],['split','split','نمای دوگانه']]
+    .map(([id, glyph, label]) => '<button class="tab '+(mode === id ? 'sel' : '')+
+      '" data-mode="'+id+'" aria-pressed="'+(mode === id)+'">'+icon(glyph)+label+'</button>').join('');
+  const work = $('.work');
+  work.classList.toggle('split', mode === 'split');
+  work.innerHTML = (mode !== 'read' ? '<div class="editor"><div class="cover-editor"></div>'+formatToolbar()+
+    '<textarea dir="auto" aria-label="متن مارک‌داون" spellcheck="false"></textarea></div>' : '')+
+    (mode !== 'edit' ? '<section class="reader"></section>' : '');
+  const editor = $('.editor textarea');
+  if (editor) {
+    renderCoverEditor();
+    editor.value = active.body;
+    editor.oninput = () => {
+      active.body = editor.value;
+      active.date = Date.now();
+      persist();
+      labels();
+      article();
+    };
+  }
+  article();
+}
+function makeDoc(body, category, fileName) {
+  return {id:crypto.randomUUID(), body, category, fileName, date:Date.now(), fav:false, cover:false};
+}
+
+function addDocuments(items) {
+  docs = items.concat(docs);
+  active = items[0];
+  filter = 'all';
+  query = '';
+  $('.search input').value = '';
+  dismissSearch();
+  persist();
+  refresh();
+}
+
+function newDoc(body, category = 'یادداشت') {
+  addDocuments([makeDoc(body, category)]);
+}
 function download(){const url=URL.createObjectURL(new Blob([active.body],{type:'text/markdown;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=title(active).replace(/[<>:"/\\|?*\x00-\x1f]/g,'-').slice(0,120)+'.md';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function syncThemeButtons() {
   for (const button of document.querySelectorAll('#dock-settings [data-theme-choice]')) {
@@ -171,10 +210,45 @@ function renderSettings() {
   ).join('');
   dlg.innerHTML = '<header>تنظیمات نمایش' + btn('close-settings', 'close', 'بستن تنظیمات') + '</header>' +
     '<label>رنگ صفحه</label><div class="themes">' + buttons + '</div>' +
+    '<fieldset id="program-palette"><legend>رنگ برنامه</legend></fieldset>' +
     '<label for="font">قلم نوشته</label><select id="font"></select>' +
     '<label for="size">اندازهٔ قلم · <span id="sizeval">' + fa(prefs.size) + '</span></label>' +
     '<input type="range" id="size" min="14" max="26" value="' + prefs.size + '">' +
-    '<p class="font-preview" aria-label="نمونهٔ قلم">چشم‌ها را باید شست، جور دیگر باید دید.<br>یک صفحه، ۱۲۳ واژه و کمی آرامش.</p>';
+    '<p class="font-preview" aria-label="نمونهٔ قلم">چشم‌ها را باید شست، جور دیگر باید دید.<br>یک صفحه، ۱۲۳ واژه و کمی آرامش.</p>'+
+    '<button type="button" id="install-app" hidden>نصب راست‌نگار برای باز کردن فایل‌ها</button>';
+  const installButton = $('#install-app');
+  installButton.hidden = !installPrompt;
+  installButton.onclick = async () => {
+    const prompt = installPrompt;
+    if (!prompt) return;
+    installPrompt = null;
+    installButton.hidden = true;
+    await prompt.prompt();
+  };
+  const palette = $('#program-palette');
+  const colors = {
+    auto: ['هماهنگ با کاور نوشته', 'conic-gradient(#4c7059, #416780, #a34f46, #4c7059)'],
+    default: ['رنگ اصلی راست‌نگار', '#a75539'],
+    ...coverChoices
+  };
+  for (const [id, [name, color]] of Object.entries(colors)) {
+    const label = document.createElement('label');
+    const radio = document.createElement('input');
+    radio.type = 'radio';
+    radio.name = 'program-color';
+    radio.value = id;
+    radio.checked = programPalette() === id;
+    radio.setAttribute('aria-label', name);
+    radio.style.background = color;
+    label.dataset.name = name;
+    label.append(radio);
+    palette.append(label);
+  }
+  palette.onchange = event => {
+    prefs.palette = event.target.value;
+    applyCoverColors();
+    persist();
+  };
   populateWritingFonts($('#font'), prefs.font);
   $('#font').onchange = e => {
     prefs.font = e.target.value;

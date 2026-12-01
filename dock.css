@@ -49,7 +49,35 @@ body[data-mode=library] .work{overflow:auto;display:block;padding:0 14px 110px}
 @media(max-width:520px){.library-row{gap:6px}.library-page header button,.library-row small{font-size:11px}.library-row>.ico{display:none}}
 @media(prefers-reduced-motion:reduce){.finder-filters button{transition:none}}
 .doc-bar{gap:10px}.doc-bar .crumb{flex:1}.cover-choice{display:inline-flex;align-items:center;gap:5px;color:var(--dim);font-size:12px;white-space:nowrap}.cover-choice select{width:auto;padding:2px 5px;color:var(--ink);font-size:12px}
-body[data-mode=library] .cover-choice{display:none}
+.cover-editor{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}
+.cover-editor .landscape{width:clamp(48px,18vw,126px);height:32px;margin:0;border-radius:5px;object-fit:cover}
+.width-toggle{display:none;align-items:center;gap:6px;white-space:nowrap;padding:3px 9px;border:1px solid var(--line);color:var(--dim);font-size:12px}
+body[data-mode=read] .width-toggle{display:inline-flex}
+.width-toggle[aria-pressed=true]{background:var(--tint);border-color:var(--accent);color:var(--accent)}
+body[data-mode=read].wide-reading .doc-bar{width:calc(100% - 32px)}
+body[data-mode=read].wide-reading .reader{padding:0;scrollbar-gutter:auto;background:var(--bg)}
+.wide-reading[data-mode=read] .paper{max-width:none;min-height:100%;border:0;border-radius:0;box-shadow:none;padding:24px clamp(16px,2.6vw,46px) 110px}
+.table-scroll{max-width:100%;overflow-x:auto}
+.wide-reading[data-mode=read] .table-scroll table{display:table;width:100%}
+.wide-reading[data-mode=read] .paper > .landscape{display:block;width:min(100%,718px);margin-inline:auto;object-fit:cover}
+.wide-reading[data-mode=read] .prose img{display:block;width:auto;height:auto;max-width:min(100%,718px);margin-inline:auto}
+.cover-toned{--desk:color-mix(in srgb,var(--rail) 90%,var(--cover-ink));--accent:var(--cover-ink);--tint:color-mix(in srgb,var(--bg) 86%,var(--cover-ink))}
+body.cover-toned[data-theme=dark]{--desk:color-mix(in srgb,var(--rail) 91%,var(--cover-light));--accent:var(--cover-light);--tint:color-mix(in srgb,var(--bg) 84%,var(--cover-light))}
+.studio,.desk-status{background:var(--desk,var(--rail))}
+.cover-toned .wordmark .mark,.cover-toned .dock-new,.cover-toned .new{background:var(--cover-ink);color:white}
+.cover-toned .library-link,.cover-toned .head-actions .iconbtn,.cover-toned .dock .iconbtn{color:var(--accent)}
+.appearance-panel .cover-colors{display:flex;align-items:center;gap:7px;cursor:pointer}
+.cover-colors input{accent-color:var(--accent)}
+#program-palette{display:flex;flex-wrap:wrap;gap:5px;border:0;padding:4px 0;margin:12px 0}
+#program-palette legend{font-size:13px;padding:0}
+#program-palette label{position:relative;display:grid;place-items:center;margin:0;padding:3px}
+#program-palette input{appearance:none;width:24px;height:24px;border:1px solid var(--dim);border-radius:50%;margin:0;cursor:pointer}
+#program-palette input:checked{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--ink)}
+#program-palette label:is(:hover,:focus-within)::after{content:attr(data-name);position:absolute;bottom:100%;z-index:1;white-space:nowrap;background:var(--ink);color:var(--bg);padding:2px 7px;border-radius:5px;font-size:11px;pointer-events:none}
+#program-palette label:first-of-type::after{inset-inline-start:0}
+#program-palette label:last-of-type::after{inset-inline-end:0}
+#install-app{margin-top:12px;padding:7px 12px;color:var(--accent);border:1px solid var(--line)}
+#drop-hint:not([hidden]){position:fixed;inset:10px;z-index:10;pointer-events:none;display:flex;align-items:center;justify-content:center;gap:10px;border:2px dashed var(--accent);border-radius:14px;background:color-mix(in srgb,var(--bg) 94%,transparent);color:var(--accent);font-size:clamp(16px,3vw,24px);font-weight:650}
 .head-actions [data-act=fav][aria-pressed=true] .ico{fill:var(--tint);stroke:var(--accent)}
 .library-page li{display:flex;align-items:center;gap:5px}.library-page .library-row{flex:1;min-width:0}.delete-note{flex:none}.delete-note:hover,.delete-note:focus-visible{color:var(--accent);background:var(--tint)}
 .delete-actions{display:flex;justify-content:flex-end;gap:8px}.delete-actions button{padding:6px 14px;border:1px solid var(--line)}.delete-actions .confirm-delete{background:var(--accent);color:white}
