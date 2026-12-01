@@ -36,7 +36,7 @@ function upgradeGuide() {
   }
   return true;
 }
-let active=docs.find(d=>d.id===restored?.active)||docs[0],prefs={theme:'warm',font:'Vazir',size:17,...restored?.prefs},mode=docs.length?'read':'library',filter='all',query='',stored=true;
+let active=docs.find(d=>d.id===restored?.active)||docs[0],prefs={theme:'warm',font:'Vazir',size:17,dockPinned:true,...restored?.prefs},mode=docs.length?'read':'library',filter='all',query='',stored=true;
 const $=s=>document.querySelector(s),fa=n=>Number(n).toLocaleString('fa-IR'),date=n=>new Date(n).toLocaleDateString('fa-IR',{day:'numeric',month:'long',year:'numeric'}),title=d=>d.body.match(/^#\s+(.+)$/m)?.[1]||d.body.split('\n').find(s=>s.trim())?.slice(0,60)||'نوشتهٔ بی‌عنوان';
 const btn=(act,ic,label,classes='')=>'<button class="iconbtn '+classes+'" data-act="'+act+'" title="'+label+'" aria-label="'+label+'">'+icon(ic)+'</button>';
 function persist(){try{localStorage.setItem(key,JSON.stringify({docs,active:active?.id ?? null,prefs}));stored=true}catch{stored=false}status()}
