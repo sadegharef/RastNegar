@@ -5,8 +5,8 @@ function dockMarkup() {
   return '<nav class="dock-zone" aria-label="ابزارهای دفتر">'+
     '<button class="dock-handle" type="button" aria-label="نمایش نوار جست‌وجو">'+icon('search')+'جست‌وجو</button>'+
     '<div class="dock-body"><section class="finder" hidden aria-label="جست‌وجو در کتابخانه">'+
-    '<div class="finder-head"><strong>کتابخانهٔ من</strong>'+btn('dismiss','close','بستن جست‌وجو')+'</div>'+
-    '<div id="filters" class="finder-filters"></div><div class="entries" id="search-results"></div>'+
+    '<div class="finder-head"><button class="library-link" data-act="library">کتابخانهٔ من '+icon('left')+'</button>'+btn('dismiss','close','بستن جست‌وجو')+'</div>'+
+    '<div id="filters" class="finder-filters"><button data-filter="all">همهٔ نوشته‌ها <small></small></button><button data-filter="fav">نشان‌شده‌ها <small></small></button></div><div class="entries" id="search-results"></div>'+
     '<span class="sr-only" role="status" id="result-count"></span></section>'+
     '<div class="dock"><button class="dock-new" type="button" data-act="new" title="نوشتهٔ تازه" aria-label="نوشتهٔ تازه">'+icon('plus')+'</button>'+
     '<div class="search">'+icon('search')+'<input type="search" aria-label="جست‌وجو در نوشته‌ها" aria-controls="search-results" autocomplete="off" placeholder="جست‌وجو در نوشته‌ها…"><kbd dir="ltr">'+(/Mac/.test(navigator.platform)?'⌘ K':'Ctrl K')+'</kbd></div>'+
@@ -58,12 +58,12 @@ function normalizeSearch(value) {
     .replace(/[\u064b-\u065f\u0670]/g,'').replace(/[\s\u200c]+/g,' ').trim().toLocaleLowerCase();
 }
 
-function renderSearchResults() {
+function renderSearchResults(animate = false) {
   if ($('.finder').hidden) return;
-  const filters = [['all','همهٔ نوشته‌ها',docs.length],['fav','نشان‌شده‌ها',docs.filter(d=>d.fav).length]];
-  $('#filters').innerHTML = filters.map(([id,label,count]) =>
-    '<button data-filter="'+id+'" aria-pressed="'+(filter===id)+'">'+label+' <small>'+fa(count)+'</small></button>'
-  ).join('');
+  for (const chip of document.querySelectorAll('#filters [data-filter]')) {
+    chip.setAttribute('aria-pressed', String(chip.dataset.filter === filter));
+    chip.querySelector('small').textContent = fa(chip.dataset.filter === 'all' ? docs.length : docs.filter(d=>d.fav).length);
+  }
   const term = normalizeSearch(query);
   const matches = [];
   for (const doc of docs) {
@@ -81,6 +81,15 @@ function renderSearchResults() {
     (doc.fav?icon('star'):'')+'</button>'
   ).join('') || '<p class="empty">نوشته‌ای پیدا نشد.</p>';
   $('#result-count').textContent = fa(matches.length)+' نوشته';
+  if (animate) {
+    const results = $('#search-results');
+    results.scrollTop = 0;
+    results.getAnimations().forEach(animation => animation.cancel());
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      results.animate([{opacity:.45, transform:'translateY(3px)'},{opacity:1,transform:'translateY(0)'}],
+        {duration:170,easing:'ease-out'});
+    }
+  }
   resultIndex = -1;
 }
 
@@ -109,8 +118,6 @@ function connectDock() {
       dismissSearch();
       if (action === 'dismiss') $('.work').focus({preventScroll:true});
     }
-    const chip = e.target.closest('[data-filter]');
-    if (chip) requestAnimationFrame(() => $('#filters [data-filter="'+chip.dataset.filter+'"]')?.focus());
   });
   zone.addEventListener('keydown', e => {
     if (e.key === 'Escape') {

@@ -14,13 +14,26 @@ const initial=[
 ## از یک جمله شروع کنید
 
 لازم نیست از همان ابتدا همه‌چیز روشن باشد. یک جمله دربارهٔ چیزی که امروز دیدید بنویسید. فردا که به آن برگردید، شاید همان جمله آغاز نوشته‌ای بلندتر باشد.`],
- ['راهنمای مارک‌داون','راهنما','با چند نشانهٔ ساده به نوشته‌ها ساختار بدهید.\n\n## نشانه‌های پرکاربرد\n\n- برای عنوان از `#` استفاده کنید.\n- واژه‌ها را با دو ستاره **پررنگ** کنید.\n- با یک خط خالی، بند تازه‌ای بسازید.\n\n## نمونهٔ کد\n\n```js\nconst greeting = "سلام";\n```'],
+ ['راهنمای مارک‌داون','راهنما',markdownGuide],
  ['ایده‌های پراکنده','یادداشت','## برای روزهای بعد\n\n- نوشتن دربارهٔ یک مسیر آشنا\n- ثبت گفت‌وگویی که در ذهن مانده است\n- برگشتن به کتابی نیمه‌تمام'],
  ['دفترچهٔ سفر','سفرنامه','## جادهٔ شمال\n\nصبح زود راه افتادیم. هنوز مه روی دامنه نشسته بود و از پنجره بوی خاک می‌آمد.'],
  ['فهرست کتاب‌ها','فهرست','## برای خواندن\n\n- گلستان\n- هشت کتاب\n- قصه‌های مجید']
 ];
 const key='rastnegar-v1';let restored;try{restored=JSON.parse(localStorage.getItem(key))}catch{}
 let docs=Array.isArray(restored?.docs)&&restored.docs.length?restored.docs:initial.map(([name,category,body],i)=>({id:'sample'+i,body:'# '+name+'\n\n'+body,category,date:Date.now()-i*86400000,fav:i===1,cover:i===0}));
+// Upgrade only an untouched sample. Keep a customized guide as its own document.
+function upgradeGuide() {
+  const previous = docs.find(doc => doc.id === 'sample1');
+  if (!previous || previous.guideVersion || docs.some(doc => doc.id === 'guide-v2')) return false;
+  const heading = '# راهنمای مارک‌داون\n\n';
+  if (previous.body === heading + originalGuide || previous.body === heading + markdownGuide) {
+    previous.body = heading + markdownGuide;
+    previous.guideVersion = 2;
+  } else {
+    docs.push({id:'guide-v2',body:heading+markdownGuide,category:'راهنما',date:Date.now(),fav:false,cover:false,guideVersion:2});
+  }
+  return true;
+}
 let active=docs.find(d=>d.id===restored?.active)||docs[0],prefs={theme:'warm',font:'Vazir',size:17,...restored?.prefs},mode='read',filter='all',query='',stored=true;
 const $=s=>document.querySelector(s),fa=n=>Number(n).toLocaleString('fa-IR'),date=n=>new Date(n).toLocaleDateString('fa-IR',{day:'numeric',month:'long',year:'numeric'}),title=d=>d.body.match(/^#\s+(.+)$/m)?.[1]||d.body.split('\n').find(s=>s.trim())?.slice(0,60)||'نوشتهٔ بی‌عنوان';
 const btn=(act,ic,label,classes='')=>'<button class="iconbtn '+classes+'" data-act="'+act+'" title="'+label+'" aria-label="'+label+'">'+icon(ic)+'</button>';
@@ -33,13 +46,15 @@ function shell() {
       <div class="tabs" aria-label="نمای نوشته"></div>
       <div class="head-actions">${readingDirectionButton()}${btn('fav','star','نشان‌کردن نوشته')}${btn('export','down','دریافت فایل مارک‌داون')}</div>
     </header>
-    <div class="doc-bar"><div class="crumb">${icon('book')}<span>کتابخانه</span>${icon('left')}<b id="crumb"></b></div><span class="saved" role="status"></span></div>
+    <div class="doc-bar"><div class="crumb"><button data-act="library" class="library-link">${icon('book')}کتابخانه</button>${icon('left')}<b id="crumb"></b></div><span class="saved" role="status"></span></div>
     <div class="work" tabindex="-1"></div>
     <footer class="desk-status"><span id="words"></span><span lang="en">Markdown</span></footer>
   </main>${dockMarkup()}<dialog></dialog><input id="import" type="file" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden>`;
   appearance();
   connectDock();
+  const upgraded = upgradeGuide();
   refresh();
+  if (upgraded) persist();
   $('#import').onchange = importFile;
 }
 function side(){ renderSearchResults(); }
@@ -68,7 +83,20 @@ function article() {
   prepareReadingBlocks(area.querySelector('.paper'));
   if (active.cover) landscape($('.landscape'));
 }
-function refresh(){updateDockMode();labels();$('.tabs').innerHTML=[['read','eye','مطالعه'],['edit','pen','ویرایش'],['split','split','نمای دوگانه']].map(([m,i,n])=>'<button class="tab '+(mode===m?'sel':'')+'" data-mode="'+m+'" aria-pressed="'+(mode===m)+'">'+icon(i)+n+'</button>').join('');const work=$('.work');work.classList.toggle('split',mode==='split');work.innerHTML=(mode!=='read'?'<div class="editor">'+formatToolbar()+'<textarea dir="auto" aria-label="متن مارک‌داون" spellcheck="false"></textarea></div>':'')+(mode!=='edit'?'<section class="reader"></section>':'');const ed=$('.editor textarea');if(ed){ed.value=active.body;ed.oninput=()=>{active.body=ed.value;active.date=Date.now();persist();labels();article()}}article()}
+function showLibrary() {
+  const work = $('.work');
+  const sorted = [...docs].sort((a,b) => b.date-a.date);
+  const rows = sorted.map(doc => '<li><button class="library-row" data-id="'+escapeText(doc.id)+'">'+
+    '<span class="file-symbol">'+icon('file')+'</span><span class="library-title" dir="auto">'+escapeText(title(doc))+'</span>'+
+    (doc.fav ? '<span class="library-star" aria-label="نشان‌شده">'+icon('star')+'</span>' : '')+
+    '<small>'+date(doc.date)+'</small>'+icon('left')+'</button></li>').join('');
+  work.classList.remove('split');
+  work.innerHTML = '<section class="library-page"><header><div><h1>نوشته‌های من</h1><span>'+fa(docs.length)+
+    ' نوشته · به ترتیب آخرین ویرایش</span></div><button data-mode="read">بازگشت به نوشته '+icon('left')+
+    '</button></header><ul>'+rows+'</ul></section>';
+  $('#crumb').textContent = 'نوشته‌های من';
+}
+function refresh(){updateDockMode();labels();if(mode==='library'){showLibrary();return}$('.tabs').innerHTML=[['read','eye','مطالعه'],['edit','pen','ویرایش'],['split','split','نمای دوگانه']].map(([m,i,n])=>'<button class="tab '+(mode===m?'sel':'')+'" data-mode="'+m+'" aria-pressed="'+(mode===m)+'">'+icon(i)+n+'</button>').join('');const work=$('.work');work.classList.toggle('split',mode==='split');work.innerHTML=(mode!=='read'?'<div class="editor">'+formatToolbar()+'<textarea dir="auto" aria-label="متن مارک‌داون" spellcheck="false"></textarea></div>':'')+(mode!=='edit'?'<section class="reader"></section>':'');const ed=$('.editor textarea');if(ed){ed.value=active.body;ed.oninput=()=>{active.body=ed.value;active.date=Date.now();persist();labels();article()}}article()}
 function landscape(canvas){const c=canvas.getContext('2d'),w=1400,h=260;let seed=231;const rnd=()=>((seed=seed*16807%2147483647)/2147483647);c.fillStyle='#ece9da';c.fillRect(0,0,w,h);c.fillStyle='#bf7050';c.beginPath();c.arc(410,65,32,0,7);c.fill();function ridge(y,a,f,color,phase){c.beginPath();c.moveTo(0,h);for(let x=0;x<=w;x+=3){const z=y+a*(Math.sin(x*f+phase)+.39*Math.sin(x*f*2.2+phase)+.15*Math.sin(x*f*5.2))+(rnd()-.5)*3;c.lineTo(x,z)}c.lineTo(w,h);c.closePath();c.fillStyle=color;c.fill()}ridge(131,41,.008,'#c6cabc',2);ridge(153,36,.009,'#a8b3a3',.3);ridge(177,33,.006,'#849789',.6);ridge(200,28,.009,'#627a6c',4);function tree(x,y,s,col){c.fillStyle=col;c.beginPath();c.moveTo(x,y-s);for(let i=1;i<=7;i++){c.lineTo(x+s*.15*i/7,y-s+s*.119*i);c.lineTo(x+s*.068*i/7,y-s+s*.111*i)}c.lineTo(x+2,y);c.lineTo(x-2,y);for(let i=7;i>=1;i--){c.lineTo(x-s*.15*i/7,y-s+s*.119*i);c.lineTo(x-s*.05*i/7,y-s+s*.107*i)}c.closePath();c.fill()}for(let i=0;i<650;i++){let x=rnd()*w,y=224+26*Math.sin(x*.006-.9);tree(x,y,7+rnd()*17,'#677c6c')}ridge(233,22,.006,'#4e6657',-.9);for(let i=0;i<320;i++){let x=rnd()*w;let edge=Math.pow(Math.abs(x-700)/700,2);tree(x,277+rnd()*12,12+edge*(25+rnd()*80),'#3d5648')}for(let i=0;i<29000;i++){c.fillStyle=rnd()>.5?'#ffffff15':'#3c342613';c.fillRect(rnd()*w,rnd()*h,1+rnd(),1)}c.strokeStyle='#535f51';c.lineWidth=1.8;for(let i=0;i<3;i++){let x=482+i*19,y=48+Math.sin(i*2)*8;c.beginPath();c.moveTo(x-5,y-2);c.quadraticCurveTo(x-2,y-3,x,y);c.quadraticCurveTo(x+2,y-4,x+6,y-4);c.stroke()}}
 function newDoc(body,category='یادداشت'){active={id:crypto.randomUUID(),body,category,date:Date.now(),fav:false,cover:false};docs.unshift(active);filter='all';query='';$('.search input').value='';dismissSearch();persist();refresh()}
 async function importFile(e){const f=e.target.files[0];if(!f)return;try{const content=await f.text();mode='read';newDoc(content.replace(/^\uFEFF/,''),'فایل واردشده');if(!content.trim())active.body='';}catch{alert('خواندن فایل ممکن نشد.')}e.target.value=''}
@@ -100,7 +128,7 @@ function settings() {
   };
   if (!dlg.open) dlg.showModal();
 }
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.mode){mode=d.mode;refresh()}else if(d.id){active=docs.find(doc=>doc.id===d.id);dismissSearch();persist();refresh();$('.work').focus({preventScroll:true})}else if(d.filter){filter=d.filter;side()}else if(d.themeChoice){prefs.theme=d.themeChoice;appearance();persist();settings()}else if(d.format){format(d.format)}else switch(d.act){case 'settings':settings();break;case 'close':$('dialog').close();break;case 'import':$('#import').click();break;case 'export':download();break;case 'fav':active.fav=!active.fav;persist();labels();break;case 'new':mode='edit';newDoc('# نوشتهٔ بی‌عنوان\n\n');$('textarea').focus();$('textarea').setSelectionRange(2,$('textarea').value.indexOf('\n'));break}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.mode){mode=d.mode;refresh()}else if(d.id){if(mode==='library')mode='read';active=docs.find(doc=>doc.id===d.id);dismissSearch();persist();refresh();$('.work').focus({preventScroll:true})}else if(d.filter){if(filter!==d.filter){filter=d.filter;renderSearchResults(true)}}else if(d.themeChoice){prefs.theme=d.themeChoice;appearance();persist();settings()}else if(d.format){format(d.format)}else switch(d.act){case 'library':dismissSearch();mode='library';refresh();$('.work').focus({preventScroll:true});break;case 'settings':settings();break;case 'close':$('dialog').close();break;case 'import':$('#import').click();break;case 'export':download();break;case 'fav':active.fav=!active.fav;persist();labels();break;case 'new':mode='edit';newDoc('# نوشتهٔ بی‌عنوان\n\n');$('textarea').focus();$('textarea').setSelectionRange(2,$('textarea').value.indexOf('\n'));break}});
 document.addEventListener('keydown', e => {
   if ($('dialog').open) return;
   const typing = e.target.closest('input,textarea,select,[contenteditable=true]');
