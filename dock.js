@@ -8,6 +8,7 @@ function dockMarkup() {
     '<div class="finder-head"><button class="library-link" data-act="library">کتابخانهٔ من '+icon('left')+'</button>'+btn('dismiss','close','بستن جست‌وجو')+'</div>'+
     '<div id="filters" class="finder-filters"><button data-filter="all">همهٔ نوشته‌ها <small></small></button><button data-filter="fav">نشان‌شده‌ها <small></small></button></div><div class="entries" id="search-results"></div>'+
     '<span class="sr-only" role="status" id="result-count"></span></section>'+
+    '<section id="dock-settings" class="appearance-panel" role="dialog" aria-label="تنظیمات نمایش" hidden></section>'+
     '<div class="dock"><button class="dock-new" type="button" data-act="new" title="نوشتهٔ تازه" aria-label="نوشتهٔ تازه">'+icon('plus')+'</button>'+
     '<div class="search">'+icon('search')+'<input type="search" aria-label="جست‌وجو در نوشته‌ها" aria-controls="search-results" autocomplete="off" placeholder="جست‌وجو در نوشته‌ها…"><kbd dir="ltr">'+(/Mac/.test(navigator.platform)?'⌘ K':'Ctrl K')+'</kbd></div>'+
     '<i class="dock-divider"></i>'+btn('import','upload','ورود فایل مارک‌داون')+btn('settings','settings','تنظیمات نمایش')+
@@ -26,7 +27,7 @@ function scheduleHide(delay = 700) {
   clearTimeout(dockTimer);
   dockTimer = setTimeout(() => {
     const zone = $('.dock-zone');
-    if (mode !== 'read' || prefs.dockPinned || !$('.finder').hidden || zone.matches(':hover') ||
+    if (mode !== 'read' || prefs.dockPinned || !$('.finder').hidden || !$('#dock-settings').hidden || zone.matches(':hover') ||
         zone.querySelector(':focus-visible') || zone.contains(document.activeElement) && document.activeElement.matches('input')) return;
     zone.classList.add('asleep');
     $('.dock-body').inert = true;
@@ -47,10 +48,32 @@ function dismissSearch() {
 }
 
 function openSearch() {
+  closeSettings();
   revealDock();
   $('.finder').hidden = false;
   renderSearchResults();
   $('.search input').focus({preventScroll:true});
+}
+
+function closeSettings(restoreFocus = false) {
+  const panel = $('#dock-settings');
+  if (panel.hidden) return;
+  panel.hidden = true;
+  const trigger = $('[data-act=settings]');
+  trigger.setAttribute('aria-expanded', 'false');
+  if (restoreFocus) trigger.focus({preventScroll:true});
+  scheduleHide();
+}
+
+function toggleSettings() {
+  const panel = $('#dock-settings');
+  if (!panel.hidden) { closeSettings(true); return; }
+  dismissSearch();
+  revealDock();
+  renderSettings();
+  panel.hidden = false;
+  $('[data-act=settings]').setAttribute('aria-expanded','true');
+  panel.querySelector('[data-act=close-settings]').focus({preventScroll:true});
 }
 
 function normalizeSearch(value) {
@@ -97,6 +120,10 @@ function connectDock() {
   const zone = $('.dock-zone');
   const search = $('.search input');
   const panel = $('.finder');
+  const settingsButton = $('[data-act=settings]');
+  settingsButton.setAttribute('aria-controls','dock-settings');
+  settingsButton.setAttribute('aria-haspopup','dialog');
+  settingsButton.setAttribute('aria-expanded','false');
   $('.dock-handle').onclick = openSearch;
   $('.dock-pin').onclick = () => {
     prefs.dockPinned = !prefs.dockPinned;
@@ -116,11 +143,13 @@ function connectDock() {
     const action = e.target.closest('[data-act]')?.dataset.act;
     if (action) {
       dismissSearch();
+      if (action === 'close-settings') closeSettings(true);
       if (action === 'dismiss') $('.work').focus({preventScroll:true});
     }
   });
   zone.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
+      if (!$('#dock-settings').hidden) { closeSettings(true); e.preventDefault(); return; }
       dismissSearch();
       $('.work').focus({preventScroll:true});
       e.preventDefault();
@@ -140,7 +169,14 @@ function connectDock() {
       rows[0].click();
     }
   });
-  document.addEventListener('pointerdown', e => { if (!zone.contains(e.target)) dismissSearch(); });
+  const dismissOutsideSettings = e => {
+    if (!e.target.closest('#dock-settings,[data-act=settings]')) closeSettings();
+  };
+  document.addEventListener('focusin', dismissOutsideSettings);
+  document.addEventListener('pointerdown', e => {
+    if (!zone.contains(e.target)) dismissSearch();
+    dismissOutsideSettings(e);
+  });
   document.addEventListener('keydown', e => {
     if (e.key === 'Tab' && document.activeElement === $('.dock-handle')) revealDock();
   });
