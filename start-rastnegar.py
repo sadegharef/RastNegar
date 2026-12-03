@@ -61,31 +61,55 @@ def repair_file_icons():
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, path) as key:
             return winreg.QueryValueEx(key, name)[0]
 
-    app_name = "راست‌نگار"
-    updated = []
-    for extension in (".md", ".markdown"):
-        choice = (
-            r"Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts"
-            f"\\{extension}\\UserChoice"
-        )
-        try:
-            prog_id = read_value(choice, "ProgId")
-            if not re.fullmatch(r"[\w.-]+", prog_id):
+    def registered_handlers(extension):
+        choice = rf"Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\{extension}"
+        classes = rf"Software\Classes\{extension}"
+        paths = (choice + r"\UserChoiceLatest\ProgId", choice + r"\UserChoice")
+        for path in paths:
+            try:
+                yield read_value(path, "ProgId")
+                break
+            except FileNotFoundError:
                 continue
-            handler = rf"Software\Classes\{prog_id}"
+        try:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, classes + r"\OpenWithProgids") as key:
+                for index in range(winreg.QueryInfoKey(key)[1]):
+                    yield winreg.EnumValue(key, index)[0]
+        except FileNotFoundError:
+            pass
+
+    def rastnegar_handler(prog_id):
+        if not re.fullmatch(r"[\w.-]+", prog_id):
+            return None
+        handler = rf"Software\Classes\{prog_id}"
+        try:
             name = read_value(handler + r"\Application", "ApplicationName")
             command = read_value(handler + r"\shell\open\command", "")
         except FileNotFoundError:
-            continue
-        is_rastnegar = name == app_name or name.startswith(app_name + " (")
-        if not is_rastnegar or "--app-id=" not in command:
-            continue
-        with winreg.CreateKey(winreg.HKEY_CURRENT_USER, handler + r"\DefaultIcon") as key:
-            winreg.SetValueEx(key, "", 0, winreg.REG_SZ, f'"{icon}",0')
-        updated.append(extension)
+            return None
+        app_name = "راست‌نگار"
+        if (name == app_name or name.startswith(app_name + " (")) and "--app-id=" in command:
+            return handler
+        return None
+
+    updated = []
+    repaired = set()
+    for extension in (".md", ".markdown"):
+        found = False
+        for prog_id in set(registered_handlers(extension)):
+            handler = rastnegar_handler(prog_id)
+            if not handler:
+                continue
+            if handler not in repaired:
+                with winreg.CreateKey(winreg.HKEY_CURRENT_USER, handler + r"\DefaultIcon") as key:
+                    winreg.SetValueEx(key, "", 0, winreg.REG_SZ, f'"{icon}",0')
+                repaired.add(handler)
+            found = True
+        if found:
+            updated.append(extension)
 
     if not updated:
-        raise SystemExit("Set the installed Rastnegar app as the default for Markdown first.")
+        raise SystemExit("No Rastnegar handler was registered for .md or .markdown in this Windows account.")
     shcne_assocchanged = 0x08000000
     ctypes.windll.shell32.SHChangeNotify(shcne_assocchanged, 0, None, None)
     print("Refreshed Explorer file icons for " + ", ".join(updated))

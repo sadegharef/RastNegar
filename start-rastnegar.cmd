@@ -1,6 +1,8 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-echo Keep this window open until installation finishes.
+if /i not "%~1"=="--repair-file-icons" echo Keep this window open while using the local app.
 python start-rastnegar.py %*
-if errorlevel 1 pause
+set "RASTNEGAR_EXIT=%errorlevel%"
+if not "%RASTNEGAR_EXIT%"=="0" if /i not "%~1"=="--repair-file-icons" pause
+exit /b %RASTNEGAR_EXIT%

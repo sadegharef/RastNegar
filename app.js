@@ -125,6 +125,7 @@ function confirmDelete(id) {
     stored = true;
     docs = remaining;
     active = next;
+    if (doc.fileName) useFileHandleStore('readwrite', store => store.delete(doc.id));
     dialog.close();
     refresh();
     ($('.library-row') || $('.library-page .new'))?.focus({preventScroll:true});
@@ -162,9 +163,9 @@ function refresh() {
   work.classList.toggle('split', mode === 'split');
   work.innerHTML = (mode !== 'read' ? '<div class="editor"><div class="cover-editor"></div>'+formatToolbar()+
     '<textarea dir="auto" aria-label="متن مارک‌داون" spellcheck="false"></textarea></div>' : '')+
-    (mode !== 'edit' ? '<div class="reading-pane"><section class="reader" tabindex="0" aria-label="متن نوشته"></section>'+
-      '<div class="reading-progress" role="progressbar" aria-label="پیشرفت مطالعه" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><span></span></div>'+
-      '<button class="back-to-top" type="button" hidden><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20V5m-6 6 6-6 6 6"/></svg>ابتدای متن</button></div>' : '');
+    (mode !== 'edit' ? '<div class="reading-pane"><section id="reading-text" class="reader" tabindex="0" aria-label="متن نوشته"></section>'+
+      '<div class="reading-progress" role="scrollbar" tabindex="0" aria-controls="reading-text" aria-label="پیمایش متن" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><span class="reading-track"></span><span class="reading-thumb"></span></div>'+
+      '<button class="back-to-top" type="button" aria-label="بازگشت به ابتدای متن" title="ابتدای متن" hidden><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20V5m-6 6 6-6 6 6"/></svg></button></div>' : '');
   const editor = $('.editor textarea');
   if (editor) {
     renderCoverEditor();
@@ -184,9 +185,9 @@ function makeDoc(body, category, fileName) {
   return {id:crypto.randomUUID(), body, category, fileName, date:Date.now(), fav:false, cover:false};
 }
 
-function addDocuments(items) {
+function addDocuments(items, selected = items[0]) {
   docs = items.concat(docs);
-  active = items[0];
+  active = selected;
   filter = 'all';
   query = '';
   $('.search input').value = '';

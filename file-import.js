@@ -11,30 +11,99 @@ window.addEventListener('appinstalled', () => {
   if (button) button.hidden = true;
 });
 
+let pendingFileImports = Promise.resolve();
+
+// A double launch can arrive while the first copy is still being read.
+function openDocuments(sources) {
+  const next = pendingFileImports.then(() => importDocuments(sources));
+  pendingFileImports = next.catch(console.error);
+  return next;
+}
+
+function useFileHandleStore(mode, requestFor) {
+  return new Promise((resolve, reject) => {
+    const open = indexedDB.open('rastnegar-file-handles', 1);
+    open.onupgradeneeded = () => open.result.createObjectStore('handles', {keyPath:'id'});
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => {
+      const db = open.result;
+      const transaction = db.transaction('handles', mode);
+      transaction.onabort = () => { db.close(); reject(transaction.error); };
+      const request = requestFor(transaction.objectStore('handles'));
+      transaction.oncomplete = () => { db.close(); resolve(request.result); };
+    };
+  }).catch(error => {
+    console.warn('Could not access imported file handles:', error);
+  });
+}
+
+async function sameFileDocument(handle, candidates, handles) {
+  if (!handle) return;
+  for (const doc of candidates) {
+    const previous = handles.get(doc.id);
+    if (!previous) continue;
+    try {
+      if (await handle.isSameEntry(previous)) return doc;
+    } catch (error) {
+      console.warn('Could not compare imported file handles:', error);
+    }
+  }
+}
+
+async function fileDigest(body) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(body));
+  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
 // File picker, desktop drops, and installed-app launches share one import path.
-async function openDocuments(sources) {
-  const imported = [];
+async function importDocuments(sources) {
+  const added = [];
   const unsupported = [];
   const failed = [];
+  let selected;
+  const storedHandles = sources.some(source => source.kind === 'file')
+    ? await useFileHandleStore('readonly', store => store.getAll()) : [];
+  const handles = new Map(storedHandles?.map(({id, handle}) => [id, handle]));
   for (const source of sources) {
     try {
-      const file = source.kind === 'file' ? await source.getFile() : source;
+      const handle = source.kind === 'file' ? source : null;
+      const file = handle ? await handle.getFile() : source;
       if (!/\.(md|markdown|txt)$/i.test(file.name) && !/^text\/(markdown|plain)$/i.test(file.type)) {
         unsupported.push(file.name);
         continue;
       }
       const body = (await file.text()).replace(/^\uFEFF/, '');
-      imported.push(makeDoc(body, 'فایل واردشده', file.name));
+      const digest = await fileDigest(body);
+      const candidates = [...added, ...docs].filter(doc => doc.fileName === file.name);
+      let doc = await sameFileDocument(handle, candidates, handles);
+      if (!doc) {
+        doc = candidates.find(item => (!handle || !handles.has(item.id)) &&
+          (item.fileDigest ? item.fileDigest === digest : item.body === body));
+      }
+      if (!doc) {
+        doc = makeDoc(body, 'فایل واردشده', file.name);
+        added.push(doc);
+      } else if (doc.fileDigest && doc.fileDigest !== digest && await fileDigest(doc.body) === doc.fileDigest) {
+        // Reload external edits only while the library copy still matches the last import.
+        doc.body = body;
+        doc.date = Date.now();
+      }
+      if (doc.body === body || !doc.fileDigest) doc.fileDigest = digest;
+      if (handle) {
+        handles.set(doc.id, handle);
+        await useFileHandleStore('readwrite', store => store.put({id:doc.id, handle}));
+      }
+      selected ??= doc;
     } catch (error) {
       console.warn('Could not import document:', error.name, error.message);
       failed.push(source.name);
     }
   }
-  if (imported.length) {
+  if (selected) {
     $('dialog[open]')?.close();
     closeSettings();
     mode = 'read';
-    addDocuments(imported);
+    addDocuments(added, selected);
     $('.work').focus({preventScroll:true});
   }
   const notices = [];
