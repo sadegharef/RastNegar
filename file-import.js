@@ -79,4 +79,28 @@ function connectFileImport() {
   window.launchQueue?.setConsumer(params => {
     if (params.files?.length) openDocuments(params.files);
   });
+  openSharedDocuments();
+}
+
+async function openSharedDocuments() {
+  const page = new URL(location.href);
+  const id = page.searchParams.get('shared');
+  if (!id) return;
+  const scope = new URL('./', page);
+  const transfer = new URL('share-markdown', scope);
+  transfer.searchParams.set('id', id);
+  try {
+    const cache = await caches.open('rastnegar-share:' + scope.href);
+    const response = await cache.match(transfer.href);
+    if (!response || !await cache.delete(transfer.href)) throw new Error('Missing shared files');
+    const files = (await response.formData()).getAll('files').filter(file => file instanceof File);
+    if (!files.length) throw new Error('Missing shared files');
+    await openDocuments(files);
+  } catch (error) {
+    console.warn('Could not import shared documents:', error);
+    alert('فایل اشتراک‌گذاری‌شده باز نشد. دوباره آن را با راست‌نگار به اشتراک بگذارید.');
+  } finally {
+    page.searchParams.delete('shared');
+    history.replaceState(history.state, '', page.href);
+  }
 }

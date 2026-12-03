@@ -149,6 +149,7 @@ function applyReadingWidth() {
 }
 
 function refresh() {
+  disconnectReadingScroll();
   updateDockMode();
   applyReadingWidth();
   applyCoverColors();
@@ -161,7 +162,9 @@ function refresh() {
   work.classList.toggle('split', mode === 'split');
   work.innerHTML = (mode !== 'read' ? '<div class="editor"><div class="cover-editor"></div>'+formatToolbar()+
     '<textarea dir="auto" aria-label="متن مارک‌داون" spellcheck="false"></textarea></div>' : '')+
-    (mode !== 'edit' ? '<section class="reader"></section>' : '');
+    (mode !== 'edit' ? '<div class="reading-pane"><section class="reader" tabindex="0" aria-label="متن نوشته"></section>'+
+      '<div class="reading-progress" role="progressbar" aria-label="پیشرفت مطالعه" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><span></span></div>'+
+      '<button class="back-to-top" type="button" hidden><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20V5m-6 6 6-6 6 6"/></svg>ابتدای متن</button></div>' : '');
   const editor = $('.editor textarea');
   if (editor) {
     renderCoverEditor();
@@ -175,6 +178,7 @@ function refresh() {
     };
   }
   article();
+  if (mode !== 'edit') connectReadingScroll();
 }
 function makeDoc(body, category, fileName) {
   return {id:crypto.randomUUID(), body, category, fileName, date:Date.now(), fav:false, cover:false};

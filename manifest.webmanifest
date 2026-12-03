@@ -14,7 +14,22 @@
     {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}
   ],
   "file_handlers": [
-    {"action": "./index.html", "accept": {"text/markdown": [".md", ".markdown"]}}
+    {
+      "action": "./index.html",
+      "accept": {"text/markdown": [".md", ".markdown"]},
+      "icons": [
+        {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+        {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}
+      ]
+    }
   ],
+  "share_target": {
+    "action": "./share-markdown",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "files": [{"name": "files", "accept": [".md", ".markdown", "text/markdown", "text/plain"]}]
+    }
+  },
   "launch_handler": {"client_mode": "focus-existing"}
 }

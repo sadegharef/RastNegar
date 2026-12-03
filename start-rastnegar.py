@@ -3,6 +3,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import os
+import re
 import sys
 from urllib.parse import urlsplit
 from urllib.request import urlopen
@@ -44,7 +45,56 @@ def open_app():
             webbrowser.open(URL)
 
 
+def repair_file_icons():
+    """Refresh Explorer's icon for existing Rastnegar associations."""
+    if os.name != "nt":
+        raise SystemExit("File icon repair is available on Windows.")
+
+    import ctypes
+    import winreg
+
+    icon = ROOT / "rastnegar.ico"
+    if not icon.is_file():
+        raise SystemExit("Could not find rastnegar.ico next to the launcher.")
+
+    def read_value(path, name):
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, path) as key:
+            return winreg.QueryValueEx(key, name)[0]
+
+    app_name = "راست‌نگار"
+    updated = []
+    for extension in (".md", ".markdown"):
+        choice = (
+            r"Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts"
+            f"\\{extension}\\UserChoice"
+        )
+        try:
+            prog_id = read_value(choice, "ProgId")
+            if not re.fullmatch(r"[\w.-]+", prog_id):
+                continue
+            handler = rf"Software\Classes\{prog_id}"
+            name = read_value(handler + r"\Application", "ApplicationName")
+            command = read_value(handler + r"\shell\open\command", "")
+        except FileNotFoundError:
+            continue
+        is_rastnegar = name == app_name or name.startswith(app_name + " (")
+        if not is_rastnegar or "--app-id=" not in command:
+            continue
+        with winreg.CreateKey(winreg.HKEY_CURRENT_USER, handler + r"\DefaultIcon") as key:
+            winreg.SetValueEx(key, "", 0, winreg.REG_SZ, f'"{icon}",0')
+        updated.append(extension)
+
+    if not updated:
+        raise SystemExit("Set the installed Rastnegar app as the default for Markdown first.")
+    shcne_assocchanged = 0x08000000
+    ctypes.windll.shell32.SHChangeNotify(shcne_assocchanged, 0, None, None)
+    print("Refreshed Explorer file icons for " + ", ".join(updated))
+
+
 if __name__ == "__main__":
+    if "--repair-file-icons" in sys.argv:
+        repair_file_icons()
+        sys.exit()
     try:
         server = LocalServer(("127.0.0.1", 8765), partial(AppFiles, directory=str(ROOT)))
     except OSError as error:

@@ -1,10 +1,12 @@
 // Bump the version when a bundled asset changes so offline launches use one release.
 const cachePrefix = 'rastnegar:' + self.registration.scope + ':';
-const cacheName = cachePrefix + '5';
+const cacheName = cachePrefix + '6';
+const shareCacheName = 'rastnegar-share:' + self.registration.scope;
+const shareTarget = new URL('share-markdown', self.registration.scope);
 const assets = [
   'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png',
   'style.css', 'dock.css', 'vendor-marked.js', 'vendor-purify.js', 'vendor-footnote.js',
-  'fonts.js', 'editor.js', 'reading-direction.js', 'dock.js', 'guide.js', 'covers.js',
+  'fonts.js', 'editor.js', 'reading-direction.js', 'reading-scroll.js', 'dock.js', 'guide.js', 'covers.js',
   'file-import.js', 'app.js', 'Vazirmatn.woff2',
   ...['Shabnam', 'Samim', 'Parastoo'].map(font => 'fonts/'+font+'/'+font+'-Bold.woff2'),
   ...['Shabnam','Sahel','Samim','Parastoo','Gandom','Tanha','Nahid','Behdad']
@@ -27,6 +29,10 @@ self.addEventListener('activate', event => {
   })());
 });
 self.addEventListener('fetch', event => {
+  if (event.request.method === 'POST' && event.request.url === shareTarget.href) {
+    event.respondWith(storeSharedFiles(event.request));
+    return;
+  }
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
   url.search = '';
@@ -35,3 +41,27 @@ self.addEventListener('fetch', event => {
   event.respondWith(caches.open(cacheName).then(async cache =>
     await cache.match(resource) || fetch(event.request)));
 });
+
+async function storeSharedFiles(request) {
+  const destination = new URL(entry);
+  try {
+    const cache = await caches.open(shareCacheName);
+    const now = Date.now();
+    const id = now + '-' + crypto.randomUUID();
+    for (const saved of await cache.keys()) {
+      const savedId = new URL(saved.url).searchParams.get('id');
+      if (now - Number(savedId?.split('-')[0]) > 10 * 60_000) await cache.delete(saved);
+    }
+    const transfer = new URL(shareTarget);
+    transfer.searchParams.set('id', id);
+    const body = await request.blob();
+    await cache.put(transfer.href, new Response(body, {
+      headers: {'Content-Type':request.headers.get('Content-Type')}
+    }));
+    destination.searchParams.set('shared', id);
+  } catch (error) {
+    console.warn('Could not store shared documents:', error);
+    destination.searchParams.set('shared', 'failed');
+  }
+  return Response.redirect(destination.href, 303);
+}
