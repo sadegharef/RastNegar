@@ -247,6 +247,31 @@ body:not([data-mode=library]) .dock-zone { bottom: var(--desk-status-height); }
   color: var(--accent);
 }
 .editor textarea { min-height: 0; overscroll-behavior-y: contain; }
+.update-notice:not([hidden]) {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: min(888px, calc(100% - 24px));
+  margin: 0 auto 8px;
+  padding: 7px 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--accent);
+  border-radius: 9px;
+}
+.update-notice p { margin: 0; font-size: 12px; }
+.update-notice button {
+  flex: none;
+  padding: 4px 9px;
+  color: var(--ink);
+  background: var(--tint);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 650;
+}
+.update-notice button:hover { border-color: var(--accent); }
 @media (prefers-reduced-motion: reduce) {
   .studio-head, .dock-body, .reading-thumb, .reading-track::before, .back-to-top,
   .finder, .appearance-panel, .studio .tab, .dock button, .library-link, .library-row, .sync-scroll {
