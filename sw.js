@@ -1,10 +1,10 @@
 // Bump the version when a bundled asset changes so offline launches use one release.
 const cachePrefix = 'rastnegar:' + self.registration.scope + ':';
-const cacheName = cachePrefix + '8';
+const cacheName = cachePrefix + '9';
 const shareCacheName = 'rastnegar-share:' + self.registration.scope;
 const shareTarget = new URL('share-markdown', self.registration.scope);
 const assets = [
-  'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png',
+  'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'markdown-file.png',
   'style.css', 'dock.css', 'vendor-marked.js', 'vendor-purify.js', 'vendor-footnote.js',
   'fonts.js', 'editor.js', 'reading-direction.js', 'reading-scroll.js', 'dock.js', 'guide.js', 'covers.js',
   'file-import.js', 'app.js', 'Vazirmatn.woff2',

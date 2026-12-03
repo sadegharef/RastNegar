@@ -36,7 +36,7 @@ function upgradeGuide() {
   }
   return true;
 }
-let active=docs.find(d=>d.id===restored?.active)||docs[0],prefs={theme:'warm',font:'Vazir',size:17,dockPinned:true,wide:false,coverColors:true,...restored?.prefs},mode=docs.length?'read':'library',filter='all',query='',stored=true;
+let active=docs.find(d=>d.id===restored?.active)||docs[0],prefs={theme:'warm',font:'Vazir',size:17,dockPinned:true,wide:false,coverColors:true,syncScroll:true,...restored?.prefs},mode=docs.length?'read':'library',filter='all',query='',stored=true;
 const $=s=>document.querySelector(s),fa=n=>Number(n).toLocaleString('fa-IR'),date=n=>new Date(n).toLocaleDateString('fa-IR',{day:'numeric',month:'long',year:'numeric'}),title=d=>d.body.match(/^#\s+(.+)$/m)?.[1]||d.fileName?.replace(/\.(md|markdown|txt)$/i,'')||d.body.split('\n').find(s=>s.trim())?.slice(0,60)||'نوشتهٔ بی‌عنوان';
 const btn=(act,ic,label,classes='')=>'<button class="iconbtn '+classes+'" data-act="'+act+'" title="'+label+'" aria-label="'+label+'">'+icon(ic)+'</button>';
 function persist(){try{localStorage.setItem(key,JSON.stringify({docs,active:active?.id ?? null,prefs}));stored=true}catch{stored=false}status()}
@@ -48,9 +48,9 @@ function shell() {
       <div class="tabs" aria-label="نمای نوشته"></div>
       <div class="head-actions">${readingDirectionButton()}${btn('fav','star','نشان‌کردن نوشته')}${btn('export','down','دریافت فایل مارک‌داون')}</div>
     </header>
-    <div class="doc-bar"><div class="crumb"><button data-act="library" class="library-link">${icon('book')}کتابخانه</button>${icon('left')}<b id="crumb"></b></div><button type="button" class="width-toggle" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24"><path d="M3 5v14m18-14v14M6 12h12m-9-3-3 3 3 3m6-6 3 3-3 3"/></svg>تمام‌عرض</button><span class="saved" role="status"></span></div>
+    <div class="doc-bar"><div class="crumb"><button data-act="library" class="library-link">${icon('book')}کتابخانه</button>${icon('left')}<b id="crumb"></b></div><button type="button" class="width-toggle" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24"><path d="M3 5v14m18-14v14M6 12h12m-9-3-3 3 3 3m6-6 3 3-3 3"/></svg>تمام‌عرض</button><button type="button" class="sync-scroll" aria-pressed="true" hidden>اسکرول هم‌زمان</button><span class="saved" role="status"></span></div>
     <div class="work" tabindex="-1"></div>
-    <footer class="desk-status"><span id="words"></span><span lang="en">Markdown</span></footer>
+    <footer class="desk-status"><span id="words"></span><span id="line-count"></span><span id="cursor-line" hidden></span><span class="status-format" lang="en">Markdown</span></footer>
   </main>${dockMarkup()}<dialog></dialog><div id="drop-hint" hidden>${icon('upload')}فایل را رها کنید تا باز شود</div><input multiple id="import" type="file" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden>`;
   appearance();
   connectDock();
@@ -65,7 +65,25 @@ function shell() {
   };
 }
 function side(){ renderSearchResults(); }
-function status(){if(!$('.saved'))return;$('.saved').innerHTML=icon(stored?'check':'file')+(stored?'ذخیره شده':'ذخیره نشد؛ فایل را دریافت کنید');$('#words').textContent=fa(count())+' واژه'}
+function status() {
+  $('.saved').innerHTML = icon(stored?'check':'file') + (stored?'ذخیره شده':'ذخیره نشد؛ فایل را دریافت کنید');
+  $('#words').textContent = fa(count()) + ' واژه';
+  $('#line-count').textContent = fa(active ? lineCount(active.body) : 0) + ' خط';
+  updateCursorLine();
+}
+
+function lineCount(source) {
+  return (source.match(/\r\n|\r|\n/g)?.length || 0) + 1;
+}
+
+function updateCursorLine() {
+  const editor = $('.editor textarea');
+  const indicator = $('#cursor-line');
+  indicator.hidden = !editor;
+  if (!editor) return;
+  const caret = editor.selectionDirection === 'backward' ? editor.selectionStart : editor.selectionEnd;
+  indicator.textContent = 'نشانگر: خط ' + fa(lineCount(editor.value.slice(0, caret)));
+}
 function count(){return(active?.body.match(/[\p{L}\p{N}][\p{L}\p{N}\u200c]*/gu)||[]).length}
 function labels() {
   $('#crumb').textContent = active ? title(active) : 'نوشته‌های من';
@@ -151,6 +169,7 @@ function applyReadingWidth() {
 
 function refresh() {
   disconnectReadingScroll();
+  $('.sync-scroll').hidden = mode !== 'split';
   updateDockMode();
   applyReadingWidth();
   applyCoverColors();
@@ -165,11 +184,14 @@ function refresh() {
     '<textarea dir="auto" aria-label="متن مارک‌داون" spellcheck="false"></textarea></div>' : '')+
     (mode !== 'edit' ? '<div class="reading-pane"><section id="reading-text" class="reader" tabindex="0" aria-label="متن نوشته"></section>'+
       '<div class="reading-progress" role="scrollbar" tabindex="0" aria-controls="reading-text" aria-label="پیمایش متن" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><span class="reading-track"></span><span class="reading-thumb"></span></div>'+
-      '<button class="back-to-top" type="button" aria-label="بازگشت به ابتدای متن" title="ابتدای متن" hidden><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20V5m-6 6 6-6 6 6"/></svg></button></div>' : '');
+      '<button class="back-to-top" type="button" aria-label="بازگشت به ابتدای متن" title="ابتدای متن" inert><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20V5m-6 6 6-6 6 6"/></svg></button></div>' : '');
   const editor = $('.editor textarea');
   if (editor) {
     renderCoverEditor();
     editor.value = active.body;
+    editor.onselectionchange = updateCursorLine;
+    editor.onclick = updateCursorLine;
+    editor.onkeyup = updateCursorLine;
     editor.oninput = () => {
       active.body = editor.value;
       active.date = Date.now();
@@ -179,7 +201,8 @@ function refresh() {
     };
   }
   article();
-  if (mode !== 'edit') connectReadingScroll();
+  updateCursorLine();
+  if (mode !== 'edit') connectReadingScroll(mode === 'split' ? editor : null);
 }
 function makeDoc(body, category, fileName) {
   return {id:crypto.randomUUID(), body, category, fileName, date:Date.now(), fav:false, cover:false};
