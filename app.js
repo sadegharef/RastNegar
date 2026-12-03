@@ -220,16 +220,9 @@ function renderSettings() {
     '<label for="size">اندازهٔ قلم · <span id="sizeval">' + fa(prefs.size) + '</span></label>' +
     '<input type="range" id="size" min="14" max="26" value="' + prefs.size + '">' +
     '<p class="font-preview" aria-label="نمونهٔ قلم">چشم‌ها را باید شست، جور دیگر باید دید.<br>یک صفحه، ۱۲۳ واژه و کمی آرامش.</p>'+
-    '<button type="button" id="install-app" hidden>نصب راست‌نگار برای باز کردن فایل‌ها</button>';
-  const installButton = $('#install-app');
-  installButton.hidden = !installPrompt;
-  installButton.onclick = async () => {
-    const prompt = installPrompt;
-    if (!prompt) return;
-    installPrompt = null;
-    installButton.hidden = true;
-    await prompt.prompt();
-  };
+    '<div id="install-controls" hidden><button type="button" id="install-app" hidden>نصب راست‌نگار</button>'+
+    '<p id="install-help" hidden>برای نصب در Chrome، از منوی سه‌نقطه وارد بخش «Cast, save, and share» شوید و «Install page as app» را بزنید.</p></div>';
+  connectInstallControls();
   const palette = $('#program-palette');
   const colors = {
     auto: ['هماهنگ با کاور نوشته', 'conic-gradient(#4c7059, #416780, #a34f46, #4c7059)'],

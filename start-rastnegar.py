@@ -19,6 +19,10 @@ class LocalServer(ThreadingHTTPServer):
 
 
 class AppFiles(SimpleHTTPRequestHandler):
+    def log_request(self, code="-", size="-"):
+        if isinstance(code, int) and code >= 400:
+            super().log_request(code, size)
+
     def send_head(self):
         resource = Path(self.translate_path(urlsplit(self.path).path)).resolve()
         relative = resource.relative_to(ROOT) if resource.is_relative_to(ROOT) else None
@@ -34,7 +38,12 @@ class AppFiles(SimpleHTTPRequestHandler):
 
 
 def open_app():
-    print(URL, flush=True)
+    print(f"Rastnegar is ready at {URL}", flush=True)
+    print("Keep this terminal open while using the local server. Press Ctrl+C to stop it.", flush=True)
+    if os.name == "nt":
+        print("First-time setup: confirm Install in the browser window.", flush=True)
+        print("Chrome: menu (...) > Cast, save, and share > Install page as app.", flush=True)
+        print("After installation: Windows Settings > Apps > Default apps > .md or .markdown.", flush=True)
     if "--no-browser" not in sys.argv:
         if os.name == "nt":
             try:
@@ -109,7 +118,10 @@ def repair_file_icons():
             updated.append(extension)
 
     if not updated:
-        raise SystemExit("No Rastnegar handler was registered for .md or .markdown in this Windows account.")
+        raise SystemExit(
+            "No Rastnegar handler was registered for .md or .markdown in this Windows account.\n"
+            "Install Rastnegar from Chrome, or check file handling for Rastnegar at chrome://apps."
+        )
     shcne_assocchanged = 0x08000000
     ctypes.windll.shell32.SHChangeNotify(shcne_assocchanged, 0, None, None)
     print("Refreshed Explorer file icons for " + ", ".join(updated))
@@ -132,6 +144,9 @@ if __name__ == "__main__":
             raise SystemExit(f"Could not start RastNegar on port 8765: {error}")
         open_app()
     else:
-        with server:
-            open_app()
-            server.serve_forever()
+        try:
+            with server:
+                open_app()
+                server.serve_forever()
+        except KeyboardInterrupt:
+            print("\nRastnegar local server stopped.", flush=True)

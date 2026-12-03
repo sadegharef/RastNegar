@@ -1,14 +1,40 @@
 let installPrompt;
+let appInstalled = matchMedia('(display-mode: standalone)').matches;
+
+function updateInstallControls() {
+  const controls = document.querySelector('#install-controls');
+  if (!controls) return;
+  controls.hidden = appInstalled;
+  controls.querySelector('#install-app').hidden = !installPrompt;
+  controls.querySelector('#install-help').hidden = Boolean(installPrompt) ||
+    !navigator.userAgent.includes('Windows') || !navigator.userAgent.includes('Chrome/');
+}
+
+function connectInstallControls() {
+  updateInstallControls();
+  document.querySelector('#install-app').onclick = async () => {
+    const prompt = installPrompt;
+    if (!prompt) return;
+    installPrompt = null;
+    try {
+      const {outcome} = await prompt.prompt();
+      if (outcome === 'accepted') appInstalled = true;
+    } catch (error) {
+      console.warn('Could not show the install prompt:', error);
+    }
+    updateInstallControls();
+  };
+}
+
 window.addEventListener('beforeinstallprompt', event => {
   event.preventDefault();
   installPrompt = event;
-  const button = document.querySelector('#install-app');
-  if (button) button.hidden = false;
+  updateInstallControls();
 });
 window.addEventListener('appinstalled', () => {
+  appInstalled = true;
   installPrompt = null;
-  const button = document.querySelector('#install-app');
-  if (button) button.hidden = true;
+  updateInstallControls();
 });
 
 let pendingFileImports = Promise.resolve();

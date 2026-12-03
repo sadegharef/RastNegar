@@ -1,6 +1,6 @@
 // Bump the version when a bundled asset changes so offline launches use one release.
 const cachePrefix = 'rastnegar:' + self.registration.scope + ':';
-const cacheName = cachePrefix + '7';
+const cacheName = cachePrefix + '8';
 const shareCacheName = 'rastnegar-share:' + self.registration.scope;
 const shareTarget = new URL('share-markdown', self.registration.scope);
 const assets = [
