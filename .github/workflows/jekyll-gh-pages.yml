@@ -27,20 +27,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
       - name: Setup Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6.0.0
+      - name: Stamp the service worker with the release commit
+        run: |
+          sed -i "s/^const release = 'local';$/const release = '${GITHUB_SHA}';/" sw.js
+          grep -Fx "const release = '${GITHUB_SHA}';" sw.js
       - name: Build with Jekyll
-        uses: actions/jekyll-build-pages@v1
+        uses: actions/jekyll-build-pages@v1.0.13
         with:
           source: ./
           destination: ./_site
-      - name: Stamp the service worker with the release commit
-        run: |
-          sed -i "s/^const release = 'local';$/const release = '${GITHUB_SHA}';/" _site/sw.js
-          grep -Fx "const release = '${GITHUB_SHA}';" _site/sw.js
+      - name: Verify the built service worker release
+        run: grep -Fx "const release = '${GITHUB_SHA}';" _site/sw.js
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5.0.0
 
   # Deployment job
   deploy:
@@ -52,4 +54,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@v5.0.1
