@@ -188,6 +188,50 @@ body.cover-toned[data-theme=dark]{--desk:color-mix(in srgb,var(--rail) 91%,var(-
 .back-to-top .ico { width: 19px; height: 19px; }
 @media (pointer: coarse) { .reading-progress { width: 26px; } }
 
+.doc-bar { position: relative; gap: 6px; }
+.reading-annotations { display: flex; align-items: center; gap: 2px; flex: none; }
+.reading-annotations[hidden], .reading-annotations button[hidden] { display: none; }
+.reading-annotations button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 7px;
+  color: var(--ink);
+  white-space: nowrap;
+  font-size: 12px;
+}
+.reading-annotations .ico { width: 15px; height: 15px; color: var(--accent); }
+.reading-annotation-list { background: var(--surface); border: 1px solid var(--line); }
+.reading-annotation-count { color: var(--accent); font-weight: 700; }
+.reading-annotation-message {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: 100%;
+  inset-inline-end: 0;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  pointer-events: none;
+}
+.reading-annotation-message:empty { padding: 0; border-width: 0; }
+.annotation-items { margin: 10px 0 0; padding: 0; max-height: 55dvh; overflow: auto; list-style: none; }
+.annotation-items li { display: flex; gap: 4px; align-items: center; border-block-end: 1px solid var(--line); }
+.annotation-items .iconbtn { flex: none; }
+.annotation-jump { flex: 1; min-width: 0; text-align: start; padding: 7px; }
+.annotation-jump small { display: block; color: var(--accent); }
+.annotation-jump span { display: block; text-align: start; overflow-wrap: anywhere; }
+.annotation-empty:empty { display: none; }
+.paper { --reading-highlight: #ffe389; --reading-target: #aee2d7; }
+body[data-theme=dark] .paper { --reading-highlight: #806522; --reading-target: #28685d; }
+.paper::highlight(reading-highlight) { background-color: var(--reading-highlight); }
+.paper::highlight(reading-target) { background-color: var(--reading-target); }
+
+@media (max-width: 550px) {
+  .doc-bar:has(.reading-annotations:not([hidden])) { flex-wrap: wrap; }
+  .reading-annotations { order: 1; width: 100%; }
+}
+
 :root { --motion-ease: cubic-bezier(.22, .72, .23, 1); --desk-status-height: 30px; }
 .studio { overflow: clip; }
 .work > :is(.library-page, .editor, .reading-pane) {

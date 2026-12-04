@@ -1,4 +1,5 @@
 const paths={
+ bookmark:'M6 3h12v18l-6-4-6 4z',highlighter:'m14 4 6 6-8 8-6-6zm-8 8-2 6 3 2 5-2M3 22h12',
  pen:'M4 20l5-1 11-11-4-4L5 15z M13 7l4 4 M4 22h16',plus:'M12 5v14M5 12h14',search:'M21 21l-5-5M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0',book:'M12 5c-3-2-6-2-10-1v15c4-1 7-1 10 1 3-2 6-2 10-1V4c-4-1-7-1-10 1zm0 0v15',star:'m12 3 2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.5l-5.7 3.1 1.1-6.4-4.6-4.5 6.4-.9z',file:'M5 3h9l5 5v13H5zM14 3v6h5M8 13h8M8 16h6',list:'M4 6h16M7 12h13M10 18h10',settings:'M4 6h9m4 0h3M4 12h3m4 0h9M4 18h10m4 0h2M13 3v6M8 9v6M15 15v6',upload:'M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5',down:'M12 3v13m-5-5 5 5 5-5M4 16v4h16v-4',eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7zm13 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0',split:'M3 4h18v16H3zM12 4v16',check:'m4 13 4 4L19 6',calendar:'M4 5h16v16H4zM8 3v4m8-4v4M4 10h16',clock:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 6v6l4 2',left:'m14 6-6 6 6 6',menu:'M3 6h18M3 12h18M3 18h18',close:'M5 5l14 14M19 5 5 19',folder:'M3 7V5h7l2 3h9v12H3z',text:'M4 5h16M8 10h12M5 15h15M10 20h10',quote:'M6 8h4v6H5l-1 4m10-10h4v6h-5l-1 4'};
 const icon=n=>'<svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[n]+'"/></svg>';
 const escapeText=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -48,7 +49,7 @@ function shell() {
       <div class="tabs" aria-label="نمای نوشته"></div>
       <div class="head-actions">${readingDirectionButton()}${btn('fav','star','نشان‌کردن نوشته')}${btn('export','down','دریافت فایل مارک‌داون')}</div>
     </header>
-    <div class="doc-bar"><div class="crumb"><button data-act="library" class="library-link">${icon('book')}کتابخانه</button>${icon('left')}<b id="crumb"></b></div><button type="button" class="width-toggle" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24"><path d="M3 5v14m18-14v14M6 12h12m-9-3-3 3 3 3m6-6 3 3-3 3"/></svg>تمام‌عرض</button><button type="button" class="sync-scroll" aria-pressed="true" hidden>اسکرول هم‌زمان</button><span class="saved" role="status"></span></div>
+    <div class="doc-bar"><div class="crumb"><button data-act="library" class="library-link">${icon('book')}کتابخانه</button>${icon('left')}<b id="crumb"></b></div><button type="button" class="width-toggle" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24"><path d="M3 5v14m18-14v14M6 12h12m-9-3-3 3 3 3m6-6 3 3-3 3"/></svg>تمام‌عرض</button><button type="button" class="sync-scroll" aria-pressed="true" hidden>اسکرول هم‌زمان</button>${readingAnnotationControls()}<span class="saved" role="status"></span></div>
     <aside class="update-notice" aria-label="به‌روزرسانی برنامه" hidden>
       <p role="status"></p><button type="button">به‌روزرسانی</button>
     </aside>
@@ -57,6 +58,7 @@ function shell() {
   </main>${dockMarkup()}<dialog></dialog><div id="drop-hint" hidden>${icon('upload')}فایل را رها کنید تا باز شود</div><input multiple id="import" type="file" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden>`;
   appearance();
   connectDock();
+  connectReadingAnnotations();
   const upgraded = upgradeGuide();
   refresh();
   if (upgraded) persist();
@@ -177,7 +179,7 @@ function refresh() {
   applyReadingWidth();
   applyCoverColors();
   labels();
-  if (mode === 'library') { showLibrary(); return; }
+  if (mode === 'library') { showLibrary(); renderReadingAnnotations(); return; }
   $('.tabs').innerHTML = [['read','eye','مطالعه'],['edit','pen','ویرایش'],['split','split','نمای دوگانه']]
     .map(([id, glyph, label]) => '<button class="tab '+(mode === id ? 'sel' : '')+
       '" data-mode="'+id+'" aria-pressed="'+(mode === id)+'">'+icon(glyph)+label+'</button>').join('');
@@ -204,6 +206,7 @@ function refresh() {
     };
   }
   article();
+  renderReadingAnnotations();
   updateCursorLine();
   if (mode !== 'edit') connectReadingScroll(mode === 'split' ? editor : null);
 }
