@@ -38,6 +38,7 @@ window.addEventListener('appinstalled', () => {
 });
 
 let pendingFileImports = Promise.resolve();
+const importedFileHandles = new Map();
 
 // A double launch can arrive while the first copy is still being read.
 function openDocuments(sources) {
@@ -87,9 +88,7 @@ async function importDocuments(sources) {
   const unsupported = [];
   const failed = [];
   let selected;
-  const storedHandles = sources.some(source => source.kind === 'file')
-    ? await useFileHandleStore('readonly', store => store.getAll()) : [];
-  const handles = new Map(storedHandles?.map(({id, handle}) => [id, handle]));
+  let loadedStoredHandles = false;
   for (const source of sources) {
     try {
       const handle = source.kind === 'file' ? source : null;
@@ -101,9 +100,16 @@ async function importDocuments(sources) {
       const body = (await file.text()).replace(/^\uFEFF/, '');
       const digest = await fileDigest(body);
       const candidates = [...added, ...docs].filter(doc => doc.fileName === file.name);
-      let doc = await sameFileDocument(handle, candidates, handles);
+      if (handle && !loadedStoredHandles && candidates.some(doc => !importedFileHandles.has(doc.id))) {
+        const storedHandles = await useFileHandleStore('readonly', store => store.getAll());
+        for (const {id, handle:storedHandle} of storedHandles || []) {
+          if (!importedFileHandles.has(id)) importedFileHandles.set(id, storedHandle);
+        }
+        loadedStoredHandles = true;
+      }
+      let doc = await sameFileDocument(handle, candidates, importedFileHandles);
       if (!doc) {
-        doc = candidates.find(item => (!handle || !handles.has(item.id)) &&
+        doc = candidates.find(item => (!handle || !importedFileHandles.has(item.id)) &&
           (item.fileDigest ? item.fileDigest === digest : item.body === body));
       }
       if (!doc) {
@@ -115,9 +121,10 @@ async function importDocuments(sources) {
         doc.date = Date.now();
       }
       if (doc.body === body || !doc.fileDigest) doc.fileDigest = digest;
-      if (handle) {
-        handles.set(doc.id, handle);
-        await useFileHandleStore('readwrite', store => store.put({id:doc.id, handle}));
+      if (handle && !importedFileHandles.has(doc.id)) {
+        importedFileHandles.set(doc.id, handle);
+        // Keep file identity for this session without making the reader wait for IndexedDB.
+        void useFileHandleStore('readwrite', store => store.put({id:doc.id, handle}));
       }
       selected ??= doc;
     } catch (error) {

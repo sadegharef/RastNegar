@@ -150,7 +150,10 @@ function confirmDelete(id) {
     stored = true;
     docs = remaining;
     active = next;
-    if (doc.fileName) useFileHandleStore('readwrite', store => store.delete(doc.id));
+    if (doc.fileName) {
+      importedFileHandles.delete(doc.id);
+      useFileHandleStore('readwrite', store => store.delete(doc.id));
+    }
     dialog.close();
     refresh();
     ($('.library-row') || $('.library-page .new'))?.focus({preventScroll:true});

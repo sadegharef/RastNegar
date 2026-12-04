@@ -310,8 +310,13 @@ body[data-theme=dark] :is(.paper, .annotation-popup) {
 
 :root { --motion-ease: cubic-bezier(.22, .72, .23, 1); --desk-status-height: 30px; }
 .studio { overflow: clip; }
-.work > :is(.library-page, .editor, .reading-pane) {
+.work > :is(.library-page, .editor), .work.split > .reading-pane {
   animation: view-enter .3s var(--motion-ease);
+}
+.work:not(.split) .reading-pane .paper { animation: reading-enter .22s ease-out; }
+@keyframes reading-enter {
+  from { opacity: .86; }
+  to { opacity: 1; }
 }
 @keyframes view-enter {
   from { opacity: 0; transform: translateY(5px); }
@@ -425,4 +430,5 @@ body:not([data-mode=library]) .dock-zone { bottom: var(--desk-status-height); }
     animation: none;
   }
   .work > :is(.library-page, .editor, .reading-pane) { animation: none; }
+  .work:not(.split) .reading-pane .paper { animation: none; }
 }

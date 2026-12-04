@@ -1,7 +1,7 @@
 const cachePrefix = 'rastnegar:' + self.registration.scope + ':';
 // Pages stamps each published commit. Bump the local version for standalone releases.
 const release = 'local';
-const localVersion = 15;
+const localVersion = 16;
 const cacheName = cachePrefix + (release === 'local' ? localVersion : release);
 const shareCacheName = 'rastnegar-share:' + self.registration.scope;
 const shareTarget = new URL('share-markdown', self.registration.scope);
