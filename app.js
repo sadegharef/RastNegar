@@ -50,12 +50,14 @@ function shell() {
       <div class="head-actions">${readingDirectionButton()}${btn('fav','star','نشان‌کردن نوشته')}${btn('export','down','دریافت فایل مارک‌داون')}</div>
     </header>
     <div class="doc-bar"><div class="crumb"><button data-act="library" class="library-link">${icon('book')}کتابخانه</button>${icon('left')}<b id="crumb"></b></div><button type="button" class="width-toggle" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24"><path d="M3 5v14m18-14v14M6 12h12m-9-3-3 3 3 3m6-6 3 3-3 3"/></svg>تمام‌عرض</button><button type="button" class="sync-scroll" aria-pressed="true" hidden>اسکرول هم‌زمان</button>${readingAnnotationControls()}<span class="saved" role="status"></span></div>
-    <aside class="update-notice" aria-label="به‌روزرسانی برنامه" hidden>
-      <p role="status"></p><button type="button">به‌روزرسانی</button>
-    </aside>
     <div class="work" tabindex="-1"></div>
     <footer class="desk-status"><span id="words"></span><span id="line-count"></span><span id="cursor-line" hidden></span><span class="status-format" lang="en">Markdown</span></footer>
-  </main>${dockMarkup()}<div class="annotation-popup" role="group" hidden></div><dialog></dialog><div id="drop-hint" hidden>${icon('upload')}فایل را رها کنید تا باز شود</div><input multiple id="import" type="file" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden>`;
+  </main>${dockMarkup()}
+  <aside class="update-notice" aria-label="به‌روزرسانی برنامه" hidden>
+    <span class="update-notice-icon">${icon('down')}</span>
+    <p role="status"></p><button type="button">به‌روزرسانی</button>
+  </aside>
+  <div class="annotation-popup" role="group" hidden></div><dialog></dialog><div id="drop-hint" hidden>${icon('upload')}فایل را رها کنید تا باز شود</div><input multiple id="import" type="file" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden>`;
   appearance();
   connectDock();
   connectReadingAnnotations();
