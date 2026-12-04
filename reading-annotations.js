@@ -1,5 +1,7 @@
 const readingHighlightColors = { yellow:'زرد', green:'سبز', blue:'آبی', pink:'صورتی' };
 const readingTargetName = 'reading-target';
+const readingTapName = 'reading-tap-selection';
+let readingTapEnabled = false;
 let annotationSelection = null;
 let readingTargetTimer;
 let annotationMessageTimer;
@@ -20,6 +22,7 @@ function readingAnnotationControls() {
   return '<div class="reading-annotations" role="group" aria-label="نشانه‌گذاری مطالعه">'+
     '<button type="button" data-act="reading-bookmark" title="نشانک‌گذاری در محل مطالعه">'+icon('bookmark')+'نشانک</button>'+
     '<button type="button" data-act="reading-highlight" title="هایلایت متن انتخاب‌شده">'+icon('highlighter')+'هایلایت</button>'+
+    '<button type="button" class="reading-tap-toggle" aria-pressed="false">انتخاب با لمس</button>'+
     '<button type="button" class="reading-annotation-list" aria-haspopup="dialog">'+
     'نشان‌های مطالعه<span class="reading-annotation-count" hidden></span></button></div>'+
     '<span class="reading-annotation-message" role="status"></span>';
@@ -127,6 +130,7 @@ function readingAnnotationRanges(index, start, end) {
 
 function renderReadingAnnotations() {
   annotationSelection = null;
+  setReadingTapMode(false);
   closeAnnotationPopup();
   $('.reading-annotation-message').textContent = '';
   clearTimeout(readingTargetTimer);
@@ -218,6 +222,7 @@ function addReadingAnnotation(kind, range = selectedReadingRange() || annotation
   if (saveReadingAnnotations([...items, {kind, anchor}])) {
     window.getSelection().removeAllRanges();
     closeAnnotationPopup();
+    setReadingTapMode(false);
     readingAnnotationMessage(label+' ذخیره شد.');
   } else {
     readingAnnotationMessage('ذخیرهٔ '+label+' ممکن نشد.');
@@ -314,8 +319,48 @@ function closeAnnotationPopup() {
   const popup = $('.annotation-popup');
   popup.hidden = true;
   annotationPopupAnchor = null;
+  CSS.highlights?.delete(readingTapName);
   cancelAnimationFrame(annotationPopupFrame);
   annotationPopupFrame = null;
+}
+
+function setReadingTapMode(enabled) {
+  readingTapEnabled = enabled;
+  $('.reading-tap-toggle').setAttribute('aria-pressed', String(enabled));
+  readingAnnotationView?.paper.classList.toggle('reading-tap-mode', enabled);
+}
+
+function readingSentenceAtPoint(x, y) {
+  const caret = document.caretPositionFromPoint
+    ? document.caretPositionFromPoint(x, y) : document.caretRangeFromPoint?.(x, y);
+  const node = caret?.offsetNode ?? caret?.startContainer;
+  const offset = caret?.offset ?? caret?.startOffset;
+  const block = node?.parentElement?.closest(readingBlockSelector);
+  if (!block) return null;
+  const {index} = readingAnnotationView;
+  const entry = index.nodes.find(part => part.node === node);
+  if (!entry) return null;
+  const parts = index.nodes.filter(part => block.contains(part.node));
+  const start = parts[0].start;
+  const text = index.text.slice(start, parts.at(-1).end);
+  const point = entry.start - start + offset;
+  const segmenter = new Intl.Segmenter(document.documentElement.lang, {granularity:'sentence'});
+  // At the end of a line the caret can sit just after the tapped character.
+  const segments = segmenter.segment(text);
+  for (const position of [point, point - 1]) {
+    const sentence = segments.containing(position);
+    if (!sentence?.segment.trim()) continue;
+    const from = start + sentence.index + sentence.segment.length - sentence.segment.trimStart().length;
+    const to = start + sentence.index + sentence.segment.trimEnd().length;
+    const ranges = readingAnnotationRanges(index, from, to);
+    if (!ranges.some(range => [...range.getClientRects()].some(rect =>
+      x >= rect.left - 3 && x <= rect.right + 3 && y >= rect.top && y <= rect.bottom))) continue;
+    const selection = ranges[0].cloneRange();
+    const last = ranges.at(-1);
+    selection.setEnd(last.endContainer, last.endOffset);
+    return {selection, ranges};
+  }
+  return null;
 }
 
 function positionAnnotationPopup() {
@@ -444,6 +489,8 @@ function connectReadingAnnotations() {
   const popup = $('.annotation-popup');
   const bookmark = controls.querySelector('[data-act=reading-bookmark]');
   const highlight = controls.querySelector('[data-act=reading-highlight]');
+  const tap = controls.querySelector('.reading-tap-toggle');
+  tap.hidden = typeof Intl.Segmenter !== 'function' || !(document.caretPositionFromPoint || document.caretRangeFromPoint);
   let selecting = false;
   let selectionTimer;
   readingAnnotationResize = new ResizeObserver(() => {
@@ -454,7 +501,7 @@ function connectReadingAnnotations() {
     scheduleAnnotationPopupPosition();
   });
   const showSelection = () => {
-    if (!readingAnnotationView || selecting || $('dialog').open || popup.contains(document.activeElement)) return;
+    if (!readingAnnotationView || readingTapEnabled || selecting || $('dialog').open || popup.contains(document.activeElement)) return;
     const range = selectedReadingRange();
     if (range && readingSelectionOffsets(readingAnnotationView.index, range)) {
       showSelectionAnnotationPopup(range);
@@ -484,6 +531,7 @@ function connectReadingAnnotations() {
   });
   document.addEventListener('selectionchange', scheduleSelection);
   document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && readingTapEnabled) setReadingTapMode(false);
     if (event.key === 'Escape' && !popup.hidden) {
       clearTimeout(selectionTimer);
       const restoreFocus = popup.contains(document.activeElement);
@@ -503,6 +551,15 @@ function connectReadingAnnotations() {
   $('.work').addEventListener('click', event => {
     if (!readingAnnotationView || event.target.closest('button') || !readingAnnotationView.paper.contains(event.target) ||
         selectedReadingRange() || !event.detail) return;
+    if (readingTapEnabled) {
+      const sentence = readingSentenceAtPoint(event.clientX, event.clientY);
+      if (!sentence) return;
+      event.preventDefault();
+      closeAnnotationPopup();
+      if (CSS.highlights) CSS.highlights.set(readingTapName, new Highlight(...sentence.ranges));
+      showSelectionAnnotationPopup(sentence.selection);
+      return;
+    }
     const items = [];
     let anchor;
     for (const {item, ranges} of readingAnnotationView.entries) {
@@ -526,5 +583,13 @@ function connectReadingAnnotations() {
   document.fonts?.addEventListener('loadingdone', layoutReadingBookmarks);
   bookmark.onclick = () => addReadingAnnotation('bookmark');
   highlight.onclick = () => addReadingAnnotation('highlight');
+  tap.onclick = () => {
+    closeAnnotationPopup();
+    setReadingTapMode(!readingTapEnabled);
+    if (readingTapEnabled) {
+      window.getSelection().removeAllRanges();
+      readingAnnotationMessage('روی جمله‌ای که می‌خواهید نشانه بزنید، بزنید.');
+    }
+  };
   controls.querySelector('.reading-annotation-list').onclick = showReadingAnnotations;
 }

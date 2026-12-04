@@ -201,6 +201,12 @@ body.cover-toned[data-theme=dark]{--desk:color-mix(in srgb,var(--rail) 91%,var(-
   font-size: 12px;
 }
 .reading-annotations .ico { width: 15px; height: 15px; color: var(--accent); }
+.reading-annotations .reading-tap-toggle { display: none; }
+.reading-tap-toggle[aria-pressed=true] { background: var(--tint); outline: 1px solid var(--accent); outline-offset: -1px; }
+.paper.reading-tap-mode { user-select: none; -webkit-user-select: none; }
+@media (any-pointer: coarse) {
+  .reading-annotations .reading-tap-toggle:not([hidden]) { display: inline-flex; }
+}
 .reading-annotation-list { background: var(--surface); border: 1px solid var(--line); }
 .reading-annotation-count { color: var(--accent); font-weight: 700; }
 .reading-annotation-message {
@@ -241,6 +247,7 @@ body[data-theme=dark] :is(.paper, .annotation-popup) {
 .paper::highlight(reading-highlight-blue) { background-color: var(--highlight-blue); }
 .paper::highlight(reading-highlight-pink) { background-color: var(--highlight-pink); }
 .paper::highlight(reading-target) { background-color: var(--reading-target); }
+.paper::highlight(reading-tap-selection) { background-color: var(--reading-target); }
 .paper:has(.reading-bookmarks) { position: relative; }
 .reading-bookmark-marker {
   position: absolute;
@@ -296,7 +303,7 @@ body[data-theme=dark] :is(.paper, .annotation-popup) {
 
 @media (max-width: 550px) {
   .doc-bar:has(.reading-annotations:not([hidden])) { flex-wrap: wrap; }
-  .reading-annotations { order: 1; width: 100%; }
+  .reading-annotations { order: 1; width: 100%; flex-wrap: wrap; }
   .reading-bookmark-marker { inset-inline-start: 0; width: 18px; }
 }
 
