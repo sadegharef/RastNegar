@@ -1,7 +1,9 @@
 const readingHighlightColors = { yellow:'زرد', green:'سبز', blue:'آبی', pink:'صورتی' };
 const readingTargetName = 'reading-target';
 const readingTapName = 'reading-tap-selection';
+const readingTapStartName = 'reading-tap-start';
 let readingTapEnabled = false;
+let readingTapStart = null;
 let annotationSelection = null;
 let readingTargetTimer;
 let annotationMessageTimer;
@@ -326,11 +328,13 @@ function closeAnnotationPopup() {
 
 function setReadingTapMode(enabled) {
   readingTapEnabled = enabled;
+  readingTapStart = null;
+  CSS.highlights?.delete(readingTapStartName);
   $('.reading-tap-toggle').setAttribute('aria-pressed', String(enabled));
   readingAnnotationView?.paper.classList.toggle('reading-tap-mode', enabled);
 }
 
-function readingSentenceAtPoint(x, y) {
+function readingTextAtPoint(x, y) {
   const caret = document.caretPositionFromPoint
     ? document.caretPositionFromPoint(x, y) : document.caretRangeFromPoint?.(x, y);
   const node = caret?.offsetNode ?? caret?.startContainer;
@@ -342,25 +346,34 @@ function readingSentenceAtPoint(x, y) {
   if (!entry) return null;
   const parts = index.nodes.filter(part => block.contains(part.node));
   const start = parts[0].start;
-  const text = index.text.slice(start, parts.at(-1).end);
-  const point = entry.start - start + offset;
-  const segmenter = new Intl.Segmenter(document.documentElement.lang, {granularity:'sentence'});
+  return {start, text:index.text.slice(start, parts.at(-1).end), point:entry.start - start + offset};
+}
+
+function readingSegmentAtPoint({start, text, point}, granularity, x, y) {
+  const {index} = readingAnnotationView;
+  const segmenter = new Intl.Segmenter(document.documentElement.lang, {granularity});
   // At the end of a line the caret can sit just after the tapped character.
   const segments = segmenter.segment(text);
   for (const position of [point, point - 1]) {
-    const sentence = segments.containing(position);
-    if (!sentence?.segment.trim()) continue;
-    const from = start + sentence.index + sentence.segment.length - sentence.segment.trimStart().length;
-    const to = start + sentence.index + sentence.segment.trimEnd().length;
+    const part = segments.containing(position);
+    if (!part?.segment.trim()) continue;
+    const from = start + part.index + part.segment.length - part.segment.trimStart().length;
+    const to = start + part.index + part.segment.trimEnd().length;
     const ranges = readingAnnotationRanges(index, from, to);
     if (!ranges.some(range => [...range.getClientRects()].some(rect =>
       x >= rect.left - 3 && x <= rect.right + 3 && y >= rect.top && y <= rect.bottom))) continue;
-    const selection = ranges[0].cloneRange();
-    const last = ranges.at(-1);
-    selection.setEnd(last.endContainer, last.endOffset);
-    return {selection, ranges};
+    return {from, to, ranges};
   }
   return null;
+}
+
+function showTapAnnotationPreview(ranges, startWord, anchor) {
+  const selection = ranges[0].cloneRange();
+  const last = ranges.at(-1);
+  selection.setEnd(last.endContainer, last.endOffset);
+  closeAnnotationPopup();
+  if (CSS.highlights) CSS.highlights.set(readingTapName, new Highlight(...ranges));
+  showSelectionAnnotationPopup(selection, startWord, anchor);
 }
 
 function positionAnnotationPopup() {
@@ -405,13 +418,26 @@ function openAnnotationPopup(anchor, label, contents) {
   positionAnnotationPopup();
 }
 
-function showSelectionAnnotationPopup(range) {
+function showSelectionAnnotationPopup(range, startWord, anchor = range) {
   const actions = document.createElement('div');
   actions.className = 'annotation-popup-actions';
   if (CSS.highlights) {
     actions.innerHTML = '<button type="button" data-annotation-add="highlight">'+icon('highlighter')+'هایلایت</button>';
   }
   actions.insertAdjacentHTML('beforeend', '<button type="button" data-annotation-add="bookmark">'+icon('bookmark')+'نشانک</button>');
+  if (startWord) {
+    const custom = document.createElement('button');
+    custom.type = 'button';
+    custom.className = 'annotation-custom-range';
+    custom.textContent = 'انتخاب بازه';
+    custom.onclick = () => {
+      readingTapStart = startWord;
+      closeAnnotationPopup();
+      if (CSS.highlights) CSS.highlights.set(readingTapStartName, new Highlight(...startWord.ranges));
+      readingAnnotationMessage('حالا انتهای بازه را لمس کنید.');
+    };
+    actions.append(custom);
+  }
   actions.onclick = event => {
     const action = event.target.closest('[data-annotation-add]');
     if (!action) return;
@@ -419,7 +445,7 @@ function showSelectionAnnotationPopup(range) {
     addReadingAnnotation(action.dataset.annotationAdd, range);
     if (focusInPopup && $('.annotation-popup').hidden) $('.reader').focus({preventScroll:true});
   };
-  openAnnotationPopup(range, 'نشانه‌گذاری متن انتخاب‌شده', actions);
+  openAnnotationPopup(anchor, 'نشانه‌گذاری متن انتخاب‌شده', actions);
 }
 
 function showSavedAnnotationPopup(anchor, items) {
@@ -552,12 +578,23 @@ function connectReadingAnnotations() {
     if (!readingAnnotationView || event.target.closest('button') || !readingAnnotationView.paper.contains(event.target) ||
         selectedReadingRange() || !event.detail) return;
     if (readingTapEnabled) {
-      const sentence = readingSentenceAtPoint(event.clientX, event.clientY);
-      if (!sentence) return;
+      const {clientX:x, clientY:y} = event;
+      const point = readingTextAtPoint(x, y);
+      if (!point) return;
+      const word = readingSegmentAtPoint(point, 'word', x, y);
+      if (!word) return;
       event.preventDefault();
-      closeAnnotationPopup();
-      if (CSS.highlights) CSS.highlights.set(readingTapName, new Highlight(...sentence.ranges));
-      showSelectionAnnotationPopup(sentence.selection);
+      if (readingTapStart) {
+        const from = Math.min(readingTapStart.from, word.from);
+        const to = Math.max(readingTapStart.to, word.to);
+        const ranges = readingAnnotationRanges(readingAnnotationView.index, from, to);
+        readingTapStart = null;
+        CSS.highlights?.delete(readingTapStartName);
+        showTapAnnotationPreview(ranges, null, word.ranges[0]);
+      } else {
+        const sentence = readingSegmentAtPoint(point, 'sentence', x, y);
+        showTapAnnotationPreview(sentence?.ranges || word.ranges, word);
+      }
       return;
     }
     const items = [];

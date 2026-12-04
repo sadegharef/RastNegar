@@ -248,6 +248,7 @@ body[data-theme=dark] :is(.paper, .annotation-popup) {
 .paper::highlight(reading-highlight-pink) { background-color: var(--highlight-pink); }
 .paper::highlight(reading-target) { background-color: var(--reading-target); }
 .paper::highlight(reading-tap-selection) { background-color: var(--reading-target); }
+.paper::highlight(reading-tap-start) { background-color: var(--reading-target); text-decoration: underline; }
 .paper:has(.reading-bookmarks) { position: relative; }
 .reading-bookmark-marker {
   position: absolute;
