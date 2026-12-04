@@ -55,7 +55,7 @@ function shell() {
     </aside>
     <div class="work" tabindex="-1"></div>
     <footer class="desk-status"><span id="words"></span><span id="line-count"></span><span id="cursor-line" hidden></span><span class="status-format" lang="en">Markdown</span></footer>
-  </main>${dockMarkup()}<dialog></dialog><div id="drop-hint" hidden>${icon('upload')}فایل را رها کنید تا باز شود</div><input multiple id="import" type="file" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden>`;
+  </main>${dockMarkup()}<div class="annotation-popup" role="group" hidden></div><dialog></dialog><div id="drop-hint" hidden>${icon('upload')}فایل را رها کنید تا باز شود</div><input multiple id="import" type="file" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden>`;
   appearance();
   connectDock();
   connectReadingAnnotations();

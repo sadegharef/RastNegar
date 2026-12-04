@@ -5,19 +5,23 @@ async function connectAppUpdates() {
   const notice = $('.update-notice');
   const message = notice.querySelector('p');
   const button = notice.querySelector('button');
-  const readyMessage = 'روی دکمه به‌روزرسانی کلیک کنین تا همه چیز آپدیت بشه.';
+  const readyMessage = 'آپدیت جدید موجود شد، لطفاً آپدیت کنید';
   let registration;
   let controller = workers.controller;
   let versionChanged = false;
   let applying = false;
   let reloading = false;
+  let checking = false;
   let activationTimer;
 
   function showUpdate(text = readyMessage) {
-    if (notice.hidden && !versionChanged && !(registration?.active && registration.waiting)) return;
     notice.hidden = false;
-    message.textContent = text;
+    if (message.textContent !== text) message.textContent = text;
     button.disabled = applying;
+  }
+
+  function showWaitingUpdate() {
+    if (!applying && (versionChanged || (registration?.active && registration.waiting))) showUpdate();
   }
 
   function canReload() {
@@ -42,7 +46,7 @@ async function connectAppUpdates() {
     versionChanged ||= Boolean(controller) || applying;
     controller = next;
     if (!applying) {
-      showUpdate();
+      showWaitingUpdate();
       return;
     }
     clearTimeout(activationTimer);
@@ -69,11 +73,11 @@ async function connectAppUpdates() {
       showUpdate();
       return;
     }
-    registration.waiting.postMessage({type:'activate-update'});
     activationTimer = setTimeout(() => {
       applying = false;
       showUpdate('به‌روزرسانی کامل نشد. دوباره تلاش کنید.');
     }, 12_000);
+    registration.waiting.postMessage({type:'activate-update'});
   };
 
   try {
@@ -83,21 +87,27 @@ async function connectAppUpdates() {
     return;
   }
   const watchInstallation = () => {
-    registration.installing?.addEventListener('statechange', () => {
-      if (!applying && registration.waiting) showUpdate();
-    });
+    registration.installing?.addEventListener('statechange', showWaitingUpdate);
+    showWaitingUpdate();
   };
   registration.addEventListener('updatefound', watchInstallation);
   watchInstallation();
-  showUpdate();
 
-  function checkForUpdates() {
-    if (document.hidden || !navigator.onLine || applying) return;
-    registration.update().catch(() => {
+  async function checkForUpdates() {
+    if (document.hidden || !navigator.onLine || applying || checking) return;
+    checking = true;
+    try {
+      await registration.update();
+      showWaitingUpdate();
+    } catch {
       // The current version remains usable when the server is temporarily unreachable.
-    });
+    } finally {
+      checking = false;
+    }
   }
   document.addEventListener('visibilitychange', checkForUpdates);
+  window.addEventListener('focus', checkForUpdates);
+  window.addEventListener('pageshow', checkForUpdates);
   window.addEventListener('online', checkForUpdates);
-  setInterval(checkForUpdates, 60_000);
+  setInterval(checkForUpdates, 30_000);
 }

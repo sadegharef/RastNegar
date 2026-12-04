@@ -1,7 +1,8 @@
-// Bump the version when a bundled asset changes so offline launches use one release.
 const cachePrefix = 'rastnegar:' + self.registration.scope + ':';
-const cacheVersion = 11;
-const cacheName = cachePrefix + cacheVersion;
+// Pages stamps each published commit. Bump the local version for standalone releases.
+const release = 'local';
+const localVersion = 12;
+const cacheName = cachePrefix + (release === 'local' ? localVersion : release);
 const shareCacheName = 'rastnegar-share:' + self.registration.scope;
 const shareTarget = new URL('share-markdown', self.registration.scope);
 const assets = [
@@ -18,8 +19,22 @@ const bundled = new Set(assets);
 const entry = new URL('index.html', self.registration.scope).href;
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(cacheName).then(cache =>
-    cache.addAll(assets.map(url => new Request(url, {cache:'reload'})))));
+  event.waitUntil((async () => {
+    const cache = await caches.open(cacheName);
+    try {
+      const entries = await Promise.all(assets.map(async url => {
+        const requestUrl = new URL(url);
+        if (release !== 'local') requestUrl.searchParams.set('release', release);
+        const response = await fetch(requestUrl, {cache:'reload'});
+        if (!response.ok) throw new Error('Could not cache ' + url);
+        return [url, response];
+      }));
+      await Promise.all(entries.map(([url, response]) => cache.put(url, response)));
+    } catch (error) {
+      await caches.delete(cacheName);
+      throw error;
+    }
+  })());
 });
 self.addEventListener('message', event => {
   if (event.data?.type === 'activate-update') event.waitUntil(self.skipWaiting());
@@ -27,9 +42,8 @@ self.addEventListener('message', event => {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     for (const key of await caches.keys()) {
-      if (key.startsWith(cachePrefix) && Number(key.slice(cachePrefix.length)) < cacheVersion) {
-        await caches.delete(key);
-      }
+      if (key === cacheName) break;
+      if (key.startsWith(cachePrefix)) await caches.delete(key);
     }
     await self.clients.claim();
   })());

@@ -1,8 +1,20 @@
-const readingHighlightName = 'reading-highlight';
+const readingHighlightColors = { yellow:'زرد', green:'سبز', blue:'آبی', pink:'صورتی' };
 const readingTargetName = 'reading-target';
 let annotationSelection = null;
 let readingTargetTimer;
 let annotationMessageTimer;
+let readingAnnotationView;
+let readingAnnotationResize;
+let annotationPopupAnchor;
+let annotationPopupFrame;
+
+function annotationLabel(item) {
+  return item.kind === 'highlight' ? 'هایلایت' : 'نشانک';
+}
+
+function annotationColor(item) {
+  return Object.hasOwn(readingHighlightColors, item.color) ? item.color : 'yellow';
+}
 
 function readingAnnotationControls() {
   return '<div class="reading-annotations" role="group" aria-label="نشانه‌گذاری مطالعه">'+
@@ -115,33 +127,51 @@ function readingAnnotationRanges(index, start, end) {
 
 function renderReadingAnnotations() {
   annotationSelection = null;
+  closeAnnotationPopup();
   $('.reading-annotation-message').textContent = '';
   clearTimeout(readingTargetTimer);
   CSS.highlights?.delete(readingTargetName);
+  readingAnnotationResize.disconnect();
+  const paper = mode === 'read' ? $('.reader .paper') : null;
+  readingAnnotationView = null;
+  if (paper) {
+    const markers = document.createElement('div');
+    markers.className = 'reading-bookmarks';
+    paper.append(markers);
+    readingAnnotationView = {paper, markers, index:readingIndex(paper), entries:[]};
+    readingAnnotationResize.observe(paper);
+  }
   updateReadingAnnotations();
 }
 
 function updateReadingAnnotations() {
-  const paper = mode === 'read' ? $('.reader .paper') : null;
   const controls = $('.reading-annotations');
-  controls.hidden = !paper;
+  controls.hidden = !readingAnnotationView;
   const items = active?.readingAnnotations || [];
   const count = controls.querySelector('.reading-annotation-count');
   count.hidden = !items.length;
   count.textContent = fa(items.length);
-  CSS.highlights?.delete(readingHighlightName);
-  if (!paper || !CSS.highlights || !items.some(item => item.kind === 'highlight')) return;
-  const index = readingIndex(paper);
-  const highlights = new Highlight();
-  for (const item of items) {
-    if (item.kind !== 'highlight') continue;
+  const names = Object.keys(readingHighlightColors);
+  for (const color of names) CSS.highlights?.delete('reading-highlight-' + color);
+  if (!readingAnnotationView) return;
+  const {index} = readingAnnotationView;
+  readingAnnotationView.entries = items.flatMap(item => {
     const start = resolveReadingAnchor(index.text, item.anchor);
-    if (start === null) continue;
-    for (const range of readingAnnotationRanges(index, start, start + item.anchor.quote.length)) {
-      highlights.add(range);
+    if (start === null) return [];
+    const ranges = readingAnnotationRanges(index, start, start + item.anchor.quote.length);
+    return ranges.length ? [{item, ranges}] : [];
+  });
+  if (CSS.highlights) {
+    const groups = new Map();
+    for (const {item, ranges} of readingAnnotationView.entries) {
+      if (item.kind !== 'highlight') continue;
+      const color = annotationColor(item);
+      if (!groups.has(color)) groups.set(color, new Highlight());
+      for (const range of ranges) groups.get(color).add(range);
     }
+    for (const [color, highlight] of groups) CSS.highlights.set('reading-highlight-' + color, highlight);
   }
-  CSS.highlights.set(readingHighlightName, highlights);
+  layoutReadingBookmarks();
 }
 
 function saveReadingAnnotations(items) {
@@ -163,12 +193,10 @@ function readingAnnotationMessage(text) {
   annotationMessageTimer = setTimeout(() => { message.textContent = ''; }, 3800);
 }
 
-function addReadingAnnotation(kind) {
+function addReadingAnnotation(kind, range = selectedReadingRange() || annotationSelection) {
   const reader = $('.reader');
-  const paper = reader?.querySelector('.paper');
-  if (mode !== 'read' || !paper) return;
-  const index = readingIndex(paper);
-  const range = selectedReadingRange() || annotationSelection;
+  if (!readingAnnotationView) return;
+  const {paper, index} = readingAnnotationView;
   const selection = range && paper.contains(range.commonAncestorContainer)
     ? readingSelectionOffsets(index, range) : null;
   annotationSelection = null;
@@ -178,10 +206,10 @@ function addReadingAnnotation(kind) {
   }
   const start = selection?.start ?? visibleReadingOffset(index, reader);
   if (start === undefined) return;
-  const end = kind === 'highlight' ? selection.end : start + 48;
+  const end = selection?.end ?? start + 48;
   const anchor = readingAnchor(index.text, start, end);
   const items = active.readingAnnotations || [];
-  const label = kind === 'highlight' ? 'هایلایت' : 'نشانک';
+  const label = annotationLabel({kind});
   if (items.some(item => item.kind === kind && item.anchor.quote === anchor.quote &&
       resolveReadingAnchor(index.text, item.anchor) === start)) {
     readingAnnotationMessage('این '+label+' پیش‌تر ذخیره شده است.');
@@ -189,6 +217,7 @@ function addReadingAnnotation(kind) {
   }
   if (saveReadingAnnotations([...items, {kind, anchor}])) {
     window.getSelection().removeAllRanges();
+    closeAnnotationPopup();
     readingAnnotationMessage(label+' ذخیره شد.');
   } else {
     readingAnnotationMessage('ذخیرهٔ '+label+' ممکن نشد.');
@@ -201,7 +230,7 @@ function jumpToReadingAnnotation(reader, ranges) {
   reader.scrollTop += rect.top - reader.getBoundingClientRect().top - 24;
   if (!CSS.highlights) return;
   const target = new Highlight(...ranges);
-  target.priority = 1;
+  target.priority = 2;
   CSS.highlights.set(readingTargetName, target);
   clearTimeout(readingTargetTimer);
   readingTargetTimer = setTimeout(() => CSS.highlights.delete(readingTargetName), 1800);
@@ -209,7 +238,7 @@ function jumpToReadingAnnotation(reader, ranges) {
 
 function showReadingAnnotations() {
   const reader = $('.reader');
-  const index = readingIndex(reader.querySelector('.paper'));
+  const {index} = readingAnnotationView;
   const dialog = $('dialog');
   dialog.setAttribute('aria-label', 'نشان‌های مطالعه');
   dialog.innerHTML = '<header>نشان‌های مطالعه'+btn('close','close','بستن')+'</header>'+
@@ -222,7 +251,7 @@ function showReadingAnnotations() {
     dialog.querySelector('.annotation-empty').textContent = items.length ? '' :
       'در این نوشته هنوز نشانک یا هایلایتی ذخیره نشده است.';
     for (const item of items) {
-      const label = item.kind === 'highlight' ? 'هایلایت' : 'نشانک';
+      const label = annotationLabel(item);
       const start = resolveReadingAnchor(index.text, item.anchor);
       const excerpt = item.anchor.quote.trim();
       const row = document.createElement('li');
@@ -234,7 +263,10 @@ function showReadingAnnotations() {
       if (jump.disabled) jump.firstElementChild.textContent += ' · محل متن پیدا نشد';
       jump.onclick = () => {
         dialog.close();
-        jumpToReadingAnnotation(reader, readingAnnotationRanges(index, start, start + item.anchor.quote.length));
+        const ranges = readingAnnotationRanges(index, start, start + item.anchor.quote.length);
+        jumpToReadingAnnotation(reader, ranges);
+        showSavedAnnotationPopup(ranges[0], [item]);
+        $('.annotation-popup button')?.focus({preventScroll:true});
       };
       row.lastElementChild.onclick = () => {
         if (saveReadingAnnotations(items.filter(saved => saved !== item))) {
@@ -251,19 +283,247 @@ function showReadingAnnotations() {
   dialog.showModal();
 }
 
+function layoutReadingBookmarks() {
+  if (!readingAnnotationView) return;
+  const {paper, markers, entries} = readingAnnotationView;
+  const paperTop = paper.getBoundingClientRect().top;
+  const bookmarks = entries.filter(({item}) => item.kind === 'bookmark').flatMap(({item, ranges}) => {
+    const rect = ranges[0].getClientRects()[0];
+    return rect?.height ? [{item, top:rect.top + rect.height / 2 - paperTop}] : [];
+  }).sort((first, second) => first.top - second.top);
+  const groups = [];
+  for (const {item, top} of bookmarks) {
+    const last = groups.at(-1);
+    if (last && top - last.top < 22) last.items.push(item);
+    else groups.push({top, items:[item]});
+  }
+  markers.replaceChildren(...groups.map(({top, items}) => {
+    const marker = document.createElement('button');
+    marker.type = 'button';
+    marker.className = 'reading-bookmark-marker';
+    marker.style.top = top + 'px';
+    marker.innerHTML = icon('bookmark');
+    marker.title = items.length > 1 ? fa(items.length) + ' نشانک' : 'نشانک مطالعه';
+    marker.setAttribute('aria-label', marker.title);
+    marker.onclick = () => showSavedAnnotationPopup(marker, items);
+    return marker;
+  }));
+}
+
+function closeAnnotationPopup() {
+  const popup = $('.annotation-popup');
+  popup.hidden = true;
+  annotationPopupAnchor = null;
+  cancelAnimationFrame(annotationPopupFrame);
+  annotationPopupFrame = null;
+}
+
+function positionAnnotationPopup() {
+  const popup = $('.annotation-popup');
+  if (!annotationPopupAnchor || !readingAnnotationView) return;
+  const reader = $('.reader').getBoundingClientRect();
+  const viewport = window.visualViewport;
+  const left = (viewport?.offsetLeft ?? 0) + 8;
+  const right = left + (viewport?.width ?? document.documentElement.clientWidth) - 16;
+  const top = (viewport?.offsetTop ?? 0) + 8;
+  const bottom = top + (viewport?.height ?? window.innerHeight) - 16;
+  const rect = [...annotationPopupAnchor.getClientRects()].find(rect => rect.height &&
+    rect.bottom > Math.max(reader.top, top) && rect.top < Math.min(reader.bottom, bottom) &&
+    rect.right >= left && rect.left <= right);
+  if (!rect) { closeAnnotationPopup(); return; }
+  popup.style.maxWidth = (right - left) + 'px';
+  popup.style.maxHeight = (bottom - top) + 'px';
+  const width = popup.offsetWidth;
+  const height = popup.offsetHeight;
+  const above = rect.top - height - 8;
+  const below = rect.bottom + 8;
+  const preferBelow = matchMedia('(pointer: coarse)').matches;
+  const y = (preferBelow && below + height <= bottom) || above < top ? below : above;
+  popup.style.left = Math.min(Math.max(left, (rect.left + rect.right - width) / 2), right - width) + 'px';
+  popup.style.top = Math.max(top, Math.min(y, bottom - height)) + 'px';
+}
+
+function scheduleAnnotationPopupPosition() {
+  if (!annotationPopupAnchor || annotationPopupFrame) return;
+  annotationPopupFrame = requestAnimationFrame(() => {
+    annotationPopupFrame = null;
+    positionAnnotationPopup();
+  });
+}
+
+function openAnnotationPopup(anchor, label, contents) {
+  const popup = $('.annotation-popup');
+  annotationPopupAnchor = anchor;
+  popup.setAttribute('aria-label', label);
+  popup.replaceChildren(contents);
+  popup.hidden = false;
+  positionAnnotationPopup();
+}
+
+function showSelectionAnnotationPopup(range) {
+  const actions = document.createElement('div');
+  actions.className = 'annotation-popup-actions';
+  if (CSS.highlights) {
+    actions.innerHTML = '<button type="button" data-annotation-add="highlight">'+icon('highlighter')+'هایلایت</button>';
+  }
+  actions.insertAdjacentHTML('beforeend', '<button type="button" data-annotation-add="bookmark">'+icon('bookmark')+'نشانک</button>');
+  actions.onclick = event => {
+    const action = event.target.closest('[data-annotation-add]');
+    if (!action) return;
+    const focusInPopup = $('.annotation-popup').contains(document.activeElement);
+    addReadingAnnotation(action.dataset.annotationAdd, range);
+    if (focusInPopup && $('.annotation-popup').hidden) $('.reader').focus({preventScroll:true});
+  };
+  openAnnotationPopup(range, 'نشانه‌گذاری متن انتخاب‌شده', actions);
+}
+
+function showSavedAnnotationPopup(anchor, items) {
+  const actions = document.createElement('div');
+  actions.className = 'annotation-popup-saved';
+  for (const item of items) {
+    const label = annotationLabel(item);
+    const row = document.createElement('div');
+    row.className = 'annotation-popup-actions';
+    if (items.length > 1) {
+      const excerpt = document.createElement('bdi');
+      excerpt.textContent = item.anchor.quote.trim().slice(0, 44);
+      row.append(excerpt);
+    }
+    if (item.kind === 'highlight' && CSS.highlights) {
+      const colors = document.createElement('div');
+      colors.className = 'annotation-colors';
+      colors.setAttribute('role', 'group');
+      colors.setAttribute('aria-label', 'رنگ هایلایت');
+      const pressedColor = annotationColor(item);
+      for (const [color, name] of Object.entries(readingHighlightColors)) {
+        const swatch = document.createElement('button');
+        swatch.type = 'button';
+        swatch.dataset.annotationColor = color;
+        swatch.title = name;
+        swatch.setAttribute('aria-label', 'رنگ '+name);
+        swatch.setAttribute('aria-pressed', color === pressedColor);
+        swatch.onclick = () => {
+          if (color === annotationColor(item)) return;
+          const updated = {...item, color};
+          const saved = (active.readingAnnotations || []).map(previous => previous === item ? updated : previous);
+          if (!saveReadingAnnotations(saved)) {
+            readingAnnotationMessage('تغییر رنگ هایلایت ممکن نشد.');
+            return;
+          }
+          const updatedItems = items.map(previous => previous === item ? updated : previous);
+          showSavedAnnotationPopup(anchor, updatedItems);
+          const updatedRow = $('.annotation-popup-saved').children[items.indexOf(item)];
+          updatedRow.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+        };
+        colors.append(swatch);
+      }
+      row.append(colors);
+    }
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'annotation-popup-remove';
+    remove.innerHTML = icon('close')+'حذف '+label;
+    remove.onclick = () => {
+      if (!saveReadingAnnotations((active.readingAnnotations || []).filter(saved => saved !== item))) {
+        readingAnnotationMessage('حذف '+label+' ممکن نشد.');
+        return;
+      }
+      closeAnnotationPopup();
+      CSS.highlights?.delete(readingTargetName);
+      $('.reader').focus({preventScroll:true});
+      readingAnnotationMessage(label+' حذف شد.');
+    };
+    row.append(remove);
+    actions.append(row);
+  }
+  openAnnotationPopup(anchor, 'ویرایش نشان مطالعه', actions);
+}
+
 function connectReadingAnnotations() {
   const controls = $('.reading-annotations');
+  const popup = $('.annotation-popup');
   const bookmark = controls.querySelector('[data-act=reading-bookmark]');
   const highlight = controls.querySelector('[data-act=reading-highlight]');
+  let selecting = false;
+  let selectionTimer;
+  readingAnnotationResize = new ResizeObserver(() => {
+    if (annotationPopupAnchor instanceof HTMLElement && annotationPopupAnchor.matches('.reading-bookmark-marker')) {
+      closeAnnotationPopup();
+    }
+    layoutReadingBookmarks();
+    scheduleAnnotationPopupPosition();
+  });
+  const showSelection = () => {
+    if (!readingAnnotationView || selecting || $('dialog').open || popup.contains(document.activeElement)) return;
+    const range = selectedReadingRange();
+    if (range && readingSelectionOffsets(readingAnnotationView.index, range)) {
+      showSelectionAnnotationPopup(range);
+    } else if (popup.querySelector('[data-annotation-add]')) {
+      closeAnnotationPopup();
+    }
+  };
+  const scheduleSelection = () => {
+    clearTimeout(selectionTimer);
+    selectionTimer = setTimeout(showSelection, 100);
+  };
   highlight.hidden = !CSS.highlights;
   document.addEventListener('pointerdown', event => {
+    if (popup.contains(event.target)) {
+      clearTimeout(selectionTimer);
+      return;
+    }
     annotationSelection = controls.contains(event.target) ? selectedReadingRange() || annotationSelection : null;
+    selecting = Boolean(event.target.closest('.reader'));
+    closeAnnotationPopup();
     $('.reading-annotation-message').textContent = '';
   });
+  for (const type of ['pointerup', 'pointercancel']) document.addEventListener(type, () => {
+    if (!selecting) return;
+    selecting = false;
+    scheduleSelection();
+  });
+  document.addEventListener('selectionchange', scheduleSelection);
   document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !popup.hidden) {
+      clearTimeout(selectionTimer);
+      const restoreFocus = popup.contains(document.activeElement);
+      const anchor = annotationPopupAnchor;
+      closeAnnotationPopup();
+      if (restoreFocus) (anchor instanceof HTMLElement ? anchor : $('.reader')).focus({preventScroll:true});
+      return;
+    }
+    if (event.key === 'Tab' && !event.shiftKey && !popup.hidden && event.target.closest('.reader')) {
+      event.preventDefault();
+      popup.querySelector('button').focus({preventScroll:true});
+      return;
+    }
     if (event.key === 'Tab') annotationSelection = selectedReadingRange() || annotationSelection;
     else if (!controls.contains(event.target)) annotationSelection = null;
   });
+  $('.work').addEventListener('click', event => {
+    if (!readingAnnotationView || event.target.closest('button') || !readingAnnotationView.paper.contains(event.target) ||
+        selectedReadingRange() || !event.detail) return;
+    const items = [];
+    let anchor;
+    for (const {item, ranges} of readingAnnotationView.entries) {
+      for (const range of ranges) {
+        const rects = [...range.getClientRects()];
+        const hit = rects.findIndex(rect => event.clientX >= rect.left && event.clientX <= rect.right &&
+          event.clientY >= rect.top && event.clientY <= rect.bottom);
+        if (hit === -1) continue;
+        items.push(item);
+        anchor ??= {getClientRects:() => [...range.getClientRects()].slice(hit, hit + 1)};
+        break;
+      }
+    }
+    if (!items.length) return;
+    event.preventDefault();
+    showSavedAnnotationPopup(anchor, items);
+  });
+  document.addEventListener('scroll', scheduleAnnotationPopupPosition, {capture:true, passive:true});
+  window.visualViewport?.addEventListener('resize', scheduleAnnotationPopupPosition);
+  window.visualViewport?.addEventListener('scroll', scheduleAnnotationPopupPosition);
+  document.fonts?.addEventListener('loadingdone', layoutReadingBookmarks);
   bookmark.onclick = () => addReadingAnnotation('bookmark');
   highlight.onclick = () => addReadingAnnotation('highlight');
   controls.querySelector('.reading-annotation-list').onclick = showReadingAnnotations;

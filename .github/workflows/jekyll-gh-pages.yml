@@ -35,6 +35,10 @@ jobs:
         with:
           source: ./
           destination: ./_site
+      - name: Stamp the service worker with the release commit
+        run: |
+          sed -i "s/^const release = 'local';$/const release = '${GITHUB_SHA}';/" _site/sw.js
+          grep -Fx "const release = '${GITHUB_SHA}';" _site/sw.js
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
 
