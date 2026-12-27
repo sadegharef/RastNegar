@@ -1,0 +1,388 @@
+/* RastNegar Shared Design Tokens
+ * Exact mirror of crates/rastnegar-app/ui/theme.slint
+ * 3 base themes (warm / white / dark) x 7 accent palettes + 5 local Persian fonts
+ * Zero external CDNs; all font and icon paths resolve relative to shared/tokens.css.
+ */
+
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("../assets/fonts/Vazirmatn-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("../assets/fonts/Vazirmatn-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Shabnam";
+  src: url("../assets/fonts/Shabnam.ttf") format("truetype");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Sahel";
+  src: url("../assets/fonts/Sahel.ttf") format("truetype");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Samim";
+  src: url("../assets/fonts/Samim.ttf") format("truetype");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Parastoo";
+  src: url("../assets/fonts/Parastoo.ttf") format("truetype");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* =========================================================
+ * Base Themes: warm (default) | white | dark
+ * ========================================================= */
+:root,
+[data-theme="warm"] {
+  color-scheme: light;
+  --c-bg: #faf9f5;
+  --c-surface: #fffefa;
+  --c-rail: #f1f0e9;
+  --c-ink: #303c34;
+  --c-dim: #697168;
+  --c-line: #dedfd5;
+  --c-dock-border: #d4d4c8;
+  --c-green: #54705b;
+  --c-quote: #eef1e8;
+  --c-danger: #b43c32;
+  --c-tooltip-bg: #253029;
+  --c-tooltip-fg: #faf9f5;
+  --c-tooltip-border: #3c4c42;
+  --c-rim-shadow: #2330261c;
+  --c-card-shadow: #26302714;
+  --c-dock-shadow: #23302626;
+  --c-scrim: #17221b58;
+  --c-modal-shadow: #17221b38;
+}
+
+[data-theme="white"] {
+  color-scheme: light;
+  --c-bg: #ffffff;
+  --c-surface: #ffffff;
+  --c-rail: #f4f5f3;
+  --c-ink: #222624;
+  --c-dim: #606864;
+  --c-line: #e2e4df;
+  --c-dock-border: #d5d8d2;
+  --c-green: #54705b;
+  --c-quote: #f1f4ee;
+  --c-danger: #b43c32;
+  --c-tooltip-bg: #253029;
+  --c-tooltip-fg: #faf9f5;
+  --c-tooltip-border: #3c4c42;
+  --c-rim-shadow: #2330261c;
+  --c-card-shadow: #26302714;
+  --c-dock-shadow: #23302626;
+  --c-scrim: #17221b58;
+  --c-modal-shadow: #17221b38;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --c-bg: #303033;
+  --c-surface: #353538;
+  --c-rail: #2a2a2d;
+  --c-ink: #d9d5cf;
+  --c-dim: #b3aea8;
+  --c-line: #4a494d;
+  --c-dock-border: #57565c;
+  --c-green: #b9c8b3;
+  --c-quote: #393b39;
+  --c-danger: #e47c73;
+  --c-tooltip-bg: #1c1c20;
+  --c-tooltip-fg: #f4f1eb;
+  --c-tooltip-border: #55545c;
+  --c-rim-shadow: #00000048;
+  --c-card-shadow: #00000038;
+  --c-dock-shadow: #00000055;
+  --c-scrim: #0d0e1080;
+  --c-modal-shadow: #00000066;
+}
+
+/* =========================================================
+ * 7 Accent Palettes (Light + Dark overrides)
+ * ========================================================= */
+:root,
+[data-palette="default"] {
+  --c-accent-light: #a75539;
+  --c-accent-dark: #dda88b;
+  --c-accent: var(--c-accent-light);
+  --c-mark-bg: var(--c-accent-light);
+  --c-tint: #eee0d4;
+  --c-desk: var(--c-rail);
+}
+[data-theme="dark"],
+[data-theme="dark"][data-palette="default"] {
+  --c-accent: var(--c-accent-dark);
+  --c-tint: #433934;
+  --c-desk: var(--c-rail);
+}
+
+[data-palette="forest"] {
+  --c-accent-light: #4c7059;
+  --c-accent-dark: #9fc6aa;
+  --c-accent: var(--c-accent-light);
+  --c-mark-bg: var(--c-accent-light);
+  --c-tint: #e1ece4;
+  --c-desk: #e7ece7;
+}
+[data-theme="dark"][data-palette="forest"] {
+  --c-accent: var(--c-accent-dark);
+  --c-tint: #35423a;
+  --c-desk: #2d3330;
+}
+
+[data-palette="sunset"] {
+  --c-accent-light: #a34f46;
+  --c-accent-dark: #eab1a3;
+  --c-accent: var(--c-accent-light);
+  --c-mark-bg: var(--c-accent-light);
+  --c-tint: #f2e1de;
+  --c-desk: #f1e8e4;
+}
+[data-theme="dark"][data-palette="sunset"] {
+  --c-accent: var(--c-accent-dark);
+  --c-tint: #483635;
+  --c-desk: #342d2d;
+}
+
+[data-palette="blue"] {
+  --c-accent-light: #416780;
+  --c-accent-dark: #aac9df;
+  --c-accent: var(--c-accent-light);
+  --c-mark-bg: var(--c-accent-light);
+  --c-tint: #e0eaf0;
+  --c-desk: #e6ecef;
+}
+[data-theme="dark"][data-palette="blue"] {
+  --c-accent: var(--c-accent-dark);
+  --c-tint: #313d46;
+  --c-desk: #2c3136;
+}
+
+[data-palette="dunes"] {
+  --c-accent-light: #8b602d;
+  --c-accent-dark: #e0bf8e;
+  --c-accent: var(--c-accent-light);
+  --c-mark-bg: var(--c-accent-light);
+  --c-tint: #efe5d5;
+  --c-desk: #efe9de;
+}
+[data-theme="dark"][data-palette="dunes"] {
+  --c-accent: var(--c-accent-dark);
+  --c-tint: #423a2f;
+  --c-desk: #33302b;
+}
+
+[data-palette="sea"] {
+  --c-accent-light: #286f77;
+  --c-accent-dark: #91cdd0;
+  --c-accent: var(--c-accent-light);
+  --c-mark-bg: var(--c-accent-light);
+  --c-tint: #dcebec;
+  --c-desk: #e3edec;
+}
+[data-theme="dark"][data-palette="sea"] {
+  --c-accent: var(--c-accent-dark);
+  --c-tint: #2e4042;
+  --c-desk: #2a3334;
+}
+
+[data-palette="city"] {
+  --c-accent-light: #695681;
+  --c-accent-dark: #c8b5df;
+  --c-accent: var(--c-accent-light);
+  --c-mark-bg: var(--c-accent-light);
+  --c-tint: #e8e3ee;
+  --c-desk: #ebe8ee;
+}
+[data-theme="dark"][data-palette="city"] {
+  --c-accent: var(--c-accent-dark);
+  --c-tint: #3d3846;
+  --c-desk: #312e35;
+}
+
+/* =========================================================
+ * Base Reset & Shared Brand Mark
+ * ========================================================= */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: "Vazirmatn", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: var(--c-bg);
+  color: var(--c-ink);
+  font-family: "Vazirmatn", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+  color: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background-color: var(--c-mark-bg);
+  color: #fff8f0;
+  flex-shrink: 0;
+}
+
+.brand-mark .rn-icon {
+  width: 18px;
+  height: 18px;
+}
+
+/* =========================================================
+ * Local SVG Icon System (mask-image relative to tokens.css)
+ * Works identically from `/` and `/app/` and any GitHub Pages subpath.
+ * ========================================================= */
+.rn-icon {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  background-color: currentColor;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
+
+.rn-icon--alert {
+  -webkit-mask-image: url("../assets/icons/alert.svg");
+  mask-image: url("../assets/icons/alert.svg");
+}
+.rn-icon--arrow-up {
+  -webkit-mask-image: url("../assets/icons/arrow-up.svg");
+  mask-image: url("../assets/icons/arrow-up.svg");
+}
+.rn-icon--check {
+  -webkit-mask-image: url("../assets/icons/check.svg");
+  mask-image: url("../assets/icons/check.svg");
+}
+.rn-icon--clock {
+  -webkit-mask-image: url("../assets/icons/clock.svg");
+  mask-image: url("../assets/icons/clock.svg");
+}
+.rn-icon--close {
+  -webkit-mask-image: url("../assets/icons/close.svg");
+  mask-image: url("../assets/icons/close.svg");
+}
+.rn-icon--eye {
+  -webkit-mask-image: url("../assets/icons/eye.svg");
+  mask-image: url("../assets/icons/eye.svg");
+}
+.rn-icon--file-plus {
+  -webkit-mask-image: url("../assets/icons/file-plus.svg");
+  mask-image: url("../assets/icons/file-plus.svg");
+}
+.rn-icon--folder {
+  -webkit-mask-image: url("../assets/icons/folder.svg");
+  mask-image: url("../assets/icons/folder.svg");
+}
+.rn-icon--pen {
+  -webkit-mask-image: url("../assets/icons/pen.svg");
+  mask-image: url("../assets/icons/pen.svg");
+}
+.rn-icon--pin {
+  -webkit-mask-image: url("../assets/icons/pin.svg");
+  mask-image: url("../assets/icons/pin.svg");
+}
+.rn-icon--save-as {
+  -webkit-mask-image: url("../assets/icons/save-as.svg");
+  mask-image: url("../assets/icons/save-as.svg");
+}
+.rn-icon--save {
+  -webkit-mask-image: url("../assets/icons/save.svg");
+  mask-image: url("../assets/icons/save.svg");
+}
+.rn-icon--search {
+  -webkit-mask-image: url("../assets/icons/search.svg");
+  mask-image: url("../assets/icons/search.svg");
+}
+.rn-icon--settings {
+  -webkit-mask-image: url("../assets/icons/settings.svg");
+  mask-image: url("../assets/icons/settings.svg");
+}
+.rn-icon--split {
+  -webkit-mask-image: url("../assets/icons/split.svg");
+  mask-image: url("../assets/icons/split.svg");
+}
+.rn-icon--text-dir {
+  -webkit-mask-image: url("../assets/icons/text-dir.svg");
+  mask-image: url("../assets/icons/text-dir.svg");
+}
+.rn-icon--wide {
+  -webkit-mask-image: url("../assets/icons/wide.svg");
+  mask-image: url("../assets/icons/wide.svg");
+}
+
+/* Shared theme/palette swatch colors (identical to settings.slint) */
+.swatch--default { --swatch-color: #a75539; }
+.swatch--forest  { --swatch-color: #4c7059; }
+.swatch--sunset  { --swatch-color: #a34f46; }
+.swatch--blue    { --swatch-color: #416780; }
+.swatch--dunes   { --swatch-color: #8b602d; }
+.swatch--sea     { --swatch-color: #286f77; }
+.swatch--city    { --swatch-color: #695681; }
+
+/* Visually hidden helper for screen readers */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

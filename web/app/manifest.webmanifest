@@ -1,0 +1,21 @@
+{
+  "name": "راست‌نگار",
+  "short_name": "راست‌نگار",
+  "description": "دفترچهٔ مارک‌داون فارسی، سبک، آفلاین و بدون تاریخچه.",
+  "start_url": "./",
+  "scope": "../",
+  "display": "standalone",
+  "orientation": "any",
+  "dir": "rtl",
+  "lang": "fa",
+  "theme_color": "#faf9f5",
+  "background_color": "#faf9f5",
+  "icons": [
+    {
+      "src": "../assets/branding/app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

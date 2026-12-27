@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="warm" data-palette="default">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" id="meta-theme-color" content="#faf9f5">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="راست‌نگار">
+  <title>راست‌نگار · دفترچهٔ مارک‌داون فارسی</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" href="../assets/branding/app-icon-512.png">
+  <link rel="apple-touch-icon" href="../assets/branding/app-icon-512.png">
+  <link rel="stylesheet" href="../shared/tokens.css">
+  <link rel="stylesheet" href="./app.css">
+</head>
+<body>
+  <div class="app-shell" id="app-shell" data-mode="split" data-dir="rtl">
+    <!-- =========================================================
+         1. Minimal Header (Exact geometric center for mode tabs)
+         ========================================================= -->
+    <header class="app-header">
+      <div class="header-top">
+        <!-- Right (RTL start): Brand link + wordmark + divider + filename + dirty dot -->
+        <div class="header-brand">
+          <a class="brand-link" href="../" data-tooltip="صفحهٔ معرفی راست‌نگار" data-tooltip-above="false" aria-label="صفحهٔ معرفی راست‌نگار">
+            <span class="brand-mark" aria-hidden="true">
+              <span class="rn-icon rn-icon--pen"></span>
+            </span>
+            <span class="brand-word">راست‌نگار</span>
+          </a>
+          <span class="header-sep" aria-hidden="true"></span>
+          <span class="file-name" id="file-name">سند نمونه.md</span>
+          <span class="dirty-dot" id="dirty-dot" hidden aria-label="تغییرات ذخیره‌نشده"></span>
+        </div>
+
+        <!-- Exact horizontal center on desktop / Row 2 on mobile -->
+        <nav class="mode-switcher" id="mode-switcher" role="tablist" aria-label="حالت نمایش">
+          <button type="button" role="tab" class="mode-tab mode-tab--split" data-mode="split" data-tooltip="نمای دوگانه (Ctrl+3)" data-tooltip-above="false" aria-selected="false">
+            <span class="mode-tab__label">دوگانه</span>
+            <span class="rn-icon rn-icon--split" aria-hidden="true"></span>
+          </button>
+          <button type="button" role="tab" class="mode-tab" data-mode="edit" data-tooltip="نمای ویرایش (Ctrl+2)" data-tooltip-above="false" aria-selected="false">
+            <span class="mode-tab__label">ویرایش</span>
+            <span class="rn-icon rn-icon--pen" aria-hidden="true"></span>
+          </button>
+          <button type="button" role="tab" class="mode-tab" data-mode="read" data-tooltip="نمای مطالعه (Ctrl+1)" data-tooltip-above="false" aria-selected="false">
+            <span class="mode-tab__label">مطالعه</span>
+            <span class="rn-icon rn-icon--eye" aria-hidden="true"></span>
+          </button>
+        </nav>
+
+        <!-- Left (RTL end): Live status + Back to landing -->
+        <div class="header-end">
+          <div class="header-status" id="save-status" data-kind="idle" aria-live="polite">
+            <span class="header-status__text" id="save-status-text">سند نمونه</span>
+            <span class="rn-icon rn-icon--save" id="save-status-icon" aria-hidden="true"></span>
+          </div>
+          <span class="header-sep header-sep--end" aria-hidden="true"></span>
+          <a class="header-back-btn" href="../" data-tooltip="بازگشت به صفحهٔ معرفی راست‌نگار" data-tooltip-above="false">
+            <span class="header-back-btn__arrow" aria-hidden="true">→</span>
+            <span>صفحهٔ معرفی</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- =========================================================
+         Find & Replace Bar (Ctrl+F)
+         ========================================================= -->
+    <div class="find-bar" id="find-bar" hidden role="region" aria-label="جست‌وجو و جایگزینی">
+      <div class="find-bar__inner">
+        <div class="find-field find-field--search">
+          <span class="rn-icon rn-icon--search" aria-hidden="true"></span>
+          <input
+            type="search"
+            id="find-input"
+            placeholder="جست‌وجو در فایل…"
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="عبارت جست‌وجو"
+          >
+        </div>
+
+        <span class="find-count" id="find-count" aria-live="polite"></span>
+
+        <div class="find-field find-field--replace">
+          <input
+            type="text"
+            id="replace-input"
+            placeholder="جایگزین با…"
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="عبارت جایگزین"
+          >
+        </div>
+
+        <button type="button" class="soft-btn" id="replace-all-btn">جایگزینی همه</button>
+
+        <button
+          type="button"
+          class="icon-btn icon-btn--sm"
+          id="find-close-btn"
+          data-tooltip="بستن جست‌وجو (Esc)"
+          data-tooltip-above="false"
+          aria-label="بستن جست‌وجو"
+        >
+          <span class="rn-icon rn-icon--close" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         2. Main Workspace (RTL Split: Reader RIGHT, Editor LEFT)
+         ========================================================= -->
+    <main class="workspace" id="workspace">
+      <!-- RIGHT PANE (first in RTL): Editorial Paper Reader -->
+      <section class="pane pane--reader" id="reader-pane" aria-label="نمای مطالعه">
+        <div class="reader-scroll" id="reader-scroll">
+          <div class="paper-outer">
+            <article class="paper-sheet" id="paper-sheet">
+              <div class="paper-empty" id="reader-empty" hidden>
+                <h2 class="paper-empty__title">صفحهٔ تازه‌ای پیش روی شماست</h2>
+                <p class="paper-empty__desc">یک فایل مارک‌داون محلی باز کنید یا همین‌جا شروع به نوشتن کنید.</p>
+                <div class="paper-empty__actions">
+                  <button type="button" class="soft-btn soft-btn--primary" id="empty-open-btn">باز کردن فایل</button>
+                  <button type="button" class="soft-btn" id="empty-write-btn">شروع نوشتن</button>
+                </div>
+              </div>
+
+              <header class="paper-header" id="paper-header" hidden>
+                <h1 class="paper-title" id="paper-title"></h1>
+                <div class="paper-meta">
+                  <span class="rn-icon rn-icon--clock" aria-hidden="true"></span>
+                  <span id="paper-reading-time">۱ دقیقه مطالعه</span>
+                </div>
+              </header>
+
+              <div class="paper-body" id="reader-body"></div>
+            </article>
+          </div>
+        </div>
+
+        <div class="progress-rail" id="progress-rail" hidden aria-hidden="true">
+          <div class="progress-thumb" id="progress-thumb"></div>
+        </div>
+
+        <button
+          type="button"
+          class="back-to-top"
+          id="back-to-top"
+          hidden
+          data-tooltip="بازگشت به بالا"
+          data-tooltip-above="true"
+          aria-label="بازگشت به بالا"
+        >
+          <span class="rn-icon rn-icon--arrow-up" aria-hidden="true"></span>
+        </button>
+      </section>
+
+      <div class="split-divider" id="split-divider" aria-hidden="true"></div>
+
+      <!-- LEFT PANE (second in RTL): Borderless Paper Editor -->
+      <section class="pane pane--editor" id="editor-pane" aria-label="ویرایشگر مارک‌داون">
+        <div class="format-strip" id="format-strip" role="toolbar" aria-label="ابزارهای قالب‌بندی مارک‌داون">
+          <button type="button" class="fmt-chip fmt-chip--bold" data-snippet="h1" data-tooltip="درج تیتر سطح ۱ (#)" data-tooltip-above="false">تیتر ۱</button>
+          <button type="button" class="fmt-chip fmt-chip--bold" data-snippet="h2" data-tooltip="درج تیتر سطح ۲ (##)" data-tooltip-above="false">تیتر ۲</button>
+          <button type="button" class="fmt-chip fmt-chip--bold" data-snippet="bold" data-tooltip="متن ضخیم (**متن**)" data-tooltip-above="false">ضخیم</button>
+          <button type="button" class="fmt-chip" data-snippet="italic" data-tooltip="متن مورب (*متن*)" data-tooltip-above="false">مورب</button>
+          <button type="button" class="fmt-chip" data-snippet="quote" data-tooltip="درج نقل‌قول" data-tooltip-above="false">نقل‌قول</button>
+          <button type="button" class="fmt-chip" data-snippet="code" data-tooltip="درج بلوک کد" data-tooltip-above="false">کد</button>
+          <button type="button" class="fmt-chip" data-snippet="list" data-tooltip="درج فهرست نقطه‌ای" data-tooltip-above="false">فهرست</button>
+          <button type="button" class="fmt-chip" data-snippet="task" data-tooltip="درج مورد چک‌لیست" data-tooltip-above="false">چک‌لیست</button>
+          <button type="button" class="fmt-chip" data-snippet="table" data-tooltip="درج جدول مارک‌داون" data-tooltip-above="false">جدول</button>
+          <button type="button" class="fmt-chip fmt-chip--muted" data-snippet="rule" data-tooltip="درج خط جداکننده" data-tooltip-above="false">خط</button>
+        </div>
+
+        <div class="editor-scroll" id="editor-scroll">
+          <label for="editor-input" class="sr-only">متن مارک‌داون</label>
+          <textarea
+            id="editor-input"
+            class="editor-input"
+            placeholder="شروع به نوشتن کنید…"
+            spellcheck="false"
+            autocapitalize="sentences"
+            autocomplete="off"
+          ></textarea>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           3. Elevated Floating Bottom Dock (dock.slint parity)
+           RTL order: Right = Document | Middle = View | Left = App
+           ========================================================= -->
+      <div class="dock-anchor" id="dock-anchor">
+        <div class="dock-shell" id="floating-dock" role="toolbar" aria-label="نوار ابزار شناور">
+          <div class="dock-rim" aria-hidden="true"></div>
+          <div class="dock-pill">
+            <!-- Group 1 (Right in RTL): Document actions -->
+            <button type="button" class="icon-btn dock-btn" id="btn-new" data-tooltip="سند جدید (Ctrl+N)" aria-label="سند جدید">
+              <span class="rn-icon rn-icon--file-plus" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="icon-btn dock-btn" id="btn-open" data-tooltip="باز کردن فایل (Ctrl+O)" aria-label="باز کردن فایل">
+              <span class="rn-icon rn-icon--folder" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="icon-btn dock-btn" id="btn-save" data-tooltip="ذخیره / دانلود فایل (Ctrl+S)" aria-label="ذخیره یا دانلود فایل">
+              <span class="rn-icon rn-icon--save" aria-hidden="true"></span>
+              <span class="icon-badge" id="dock-dirty-badge" hidden aria-hidden="true"></span>
+            </button>
+            <button type="button" class="icon-btn dock-btn" id="btn-save-as" data-tooltip="اشتراک‌گذاری یا ذخیره با نام (Ctrl+Shift+S)" aria-label="اشتراک‌گذاری یا ذخیره با نام">
+              <span class="rn-icon rn-icon--save-as" aria-hidden="true"></span>
+            </button>
+
+            <span class="dock-divider" aria-hidden="true"></span>
+
+            <!-- Group 2 (Middle): Search, Wide, Text direction -->
+            <button type="button" class="icon-btn dock-btn" id="btn-find" data-tooltip="جست‌وجو (Ctrl+F)" aria-label="جست‌وجو">
+              <span class="rn-icon rn-icon--search" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="icon-btn dock-btn dock-btn--desktop" id="btn-wide" data-tooltip="تمام‌عرض" aria-label="تمام‌عرض" aria-pressed="false">
+              <span class="rn-icon rn-icon--wide" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="icon-btn dock-btn" id="btn-dir" data-tooltip="تغییر جهت متن (راست‌به‌چپ)" aria-label="تغییر جهت متن" aria-pressed="false">
+              <span class="rn-icon rn-icon--text-dir" aria-hidden="true"></span>
+            </button>
+
+            <span class="dock-divider" aria-hidden="true"></span>
+
+            <!-- Group 3 (Left in RTL): Settings & Pin -->
+            <button type="button" class="icon-btn dock-btn" id="btn-settings" data-tooltip="تنظیمات (Ctrl+,)" aria-label="تنظیمات" aria-pressed="false">
+              <span class="rn-icon rn-icon--settings" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="icon-btn dock-btn dock-btn--desktop" id="btn-pin" data-tooltip="ثابت نگه‌داشتن داک (فعال)" aria-label="ثابت نگه‌داشتن داک" aria-pressed="true">
+              <span class="rn-icon rn-icon--pin" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+
+        <button type="button" class="dock-handle" id="dock-handle" hidden aria-label="نمایش نوار ابزار پایین">
+          <span class="dock-handle__bar" aria-hidden="true"></span>
+        </button>
+      </div>
+
+      <!-- =========================================================
+           4. Drag & Drop Overlay
+           ========================================================= -->
+      <div class="drop-overlay" id="drop-overlay" hidden aria-hidden="true">
+        <div class="drop-overlay__box">
+          <span class="rn-icon rn-icon--folder" aria-hidden="true"></span>
+          <span>فایل را رها کنید تا باز شود</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- =========================================================
+         5. Calm Bottom Status Bar
+         ========================================================= -->
+    <footer class="desk-status">
+      <div class="desk-status__stats">
+        <span id="stat-words">۰ واژه</span>
+        <span class="status-dot" aria-hidden="true">·</span>
+        <span id="stat-lines">۱ خط</span>
+        <span class="status-dot" aria-hidden="true">·</span>
+        <span id="stat-reading">۱ دقیقه مطالعه</span>
+      </div>
+
+      <div class="desk-status__meta">
+        <button type="button" class="status-link" id="ios-install-trigger" hidden>نصب روی آیفون</button>
+        <a class="status-link" href="../#download">نسخهٔ نصبی</a>
+        <span class="status-encoding" dir="ltr">UTF-8</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- =========================================================
+       Settings Modal (settings.slint parity)
+       ========================================================= -->
+  <div class="modal-backdrop" id="settings-modal" hidden role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="settings-title">تنظیمات نمایش</h2>
+        <button type="button" class="icon-btn icon-btn--sm" id="settings-close-btn" data-tooltip="بستن تنظیمات (Esc)" data-tooltip-above="false" aria-label="بستن تنظیمات">
+          <span class="rn-icon rn-icon--close" aria-hidden="true"></span>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="setting-group">
+          <span class="setting-label">رنگ صفحه</span>
+          <div class="setting-row">
+            <button type="button" class="soft-btn soft-btn--fill" data-pref-theme="warm">کاغذی</button>
+            <button type="button" class="soft-btn soft-btn--fill" data-pref-theme="white">روشن</button>
+            <button type="button" class="soft-btn soft-btn--fill" data-pref-theme="dark">تیره</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <span class="setting-label">رنگ برنامه</span>
+          <div class="swatch-row">
+            <button type="button" class="swatch-btn swatch--default" data-pref-palette="default" data-tooltip="آجری راست‌نگار" aria-label="آجری راست‌نگار"></button>
+            <button type="button" class="swatch-btn swatch--forest" data-pref-palette="forest" data-tooltip="سبز جنگلی" aria-label="سبز جنگلی"></button>
+            <button type="button" class="swatch-btn swatch--sunset" data-pref-palette="sunset" data-tooltip="سرخ غروب" aria-label="سرخ غروب"></button>
+            <button type="button" class="swatch-btn swatch--blue" data-pref-palette="blue" data-tooltip="آبی آرام" aria-label="آبی آرام"></button>
+            <button type="button" class="swatch-btn swatch--dunes" data-pref-palette="dunes" data-tooltip="خاکی کویر" aria-label="خاکی کویر"></button>
+            <button type="button" class="swatch-btn swatch--sea" data-pref-palette="sea" data-tooltip="فیروزه‌ای دریا" aria-label="فیروزه‌ای دریا"></button>
+            <button type="button" class="swatch-btn swatch--city" data-pref-palette="city" data-tooltip="بنفش شهری" aria-label="بنفش شهری"></button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <span class="setting-label">قلم نوشته</span>
+          <div class="setting-row setting-row--fonts">
+            <button type="button" class="soft-btn soft-btn--fill soft-btn--compact" data-pref-font="Vazirmatn">وزیر</button>
+            <button type="button" class="soft-btn soft-btn--fill soft-btn--compact" data-pref-font="Shabnam">شبنم</button>
+            <button type="button" class="soft-btn soft-btn--fill soft-btn--compact" data-pref-font="Sahel">ساحل</button>
+            <button type="button" class="soft-btn soft-btn--fill soft-btn--compact" data-pref-font="Samim">صمیم</button>
+            <button type="button" class="soft-btn soft-btn--fill soft-btn--compact" data-pref-font="Parastoo">پرستو</button>
+          </div>
+        </div>
+
+        <div class="setting-inline">
+          <span class="setting-inline__label">اندازهٔ قلم</span>
+          <div class="stepper">
+            <button type="button" class="soft-btn stepper__btn" id="font-dec-btn" aria-label="کاهش اندازه قلم">−</button>
+            <span class="stepper__val" id="font-size-label" dir="ltr">17 px</span>
+            <button type="button" class="soft-btn stepper__btn" id="font-inc-btn" aria-label="افزایش اندازه قلم">+</button>
+          </div>
+        </div>
+
+        <div class="font-preview" id="font-preview">
+          چشم‌ها را باید شست، جور دیگر باید دید.<br>یک صفحه، ۱۲۳ واژه و کمی آرامش.
+        </div>
+
+        <div class="setting-group">
+          <span class="setting-label">نمای پیش‌فرض هنگام باز کردن</span>
+          <div class="setting-row">
+            <button type="button" class="soft-btn soft-btn--fill" data-pref-default-mode="read">مطالعه</button>
+            <button type="button" class="soft-btn soft-btn--fill" data-pref-default-mode="edit">ویرایش</button>
+            <button type="button" class="soft-btn soft-btn--fill" data-pref-default-mode="split">دوگانه</button>
+          </div>
+        </div>
+
+        <div class="native-note">
+          <div class="native-note__copy">
+            <strong>ذخیرهٔ خودکار درجا روی فایل و آیکون پیش‌فرض .md</strong>
+            <span>مخصوص نسخهٔ نصبی بومی</span>
+          </div>
+          <a class="native-note__link" href="../#download">دریافت ←</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Save As / Export Modal -->
+  <div class="modal-backdrop" id="save-as-modal" hidden role="dialog" aria-modal="true" aria-labelledby="save-as-title">
+    <div class="modal-card modal-card--sm">
+      <div class="modal-header">
+        <h2 class="modal-title" id="save-as-title">ذخیره و اشتراک‌گذاری فایل</h2>
+        <button type="button" class="icon-btn icon-btn--sm" id="save-as-close-btn" aria-label="بستن">
+          <span class="rn-icon rn-icon--close" aria-hidden="true"></span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <label class="setting-label" for="save-as-name">نام فایل</label>
+        <input type="text" class="dialog-input" id="save-as-name" dir="auto" autocomplete="off" spellcheck="false">
+        <div class="dialog-actions">
+          <button type="button" class="soft-btn soft-btn--primary" id="save-as-download-btn">دانلود فایل .md</button>
+          <button type="button" class="soft-btn" id="save-as-share-btn" hidden>اشتراک‌گذاری</button>
+          <button type="button" class="soft-btn" id="save-as-copy-btn">کپی مارک‌داون</button>
+          <button type="button" class="soft-btn" id="save-as-cancel-btn">انصراف</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Unsaved Changes Confirmation Modal -->
+  <div class="modal-backdrop" id="confirm-modal" hidden role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-card modal-card--sm">
+      <div class="modal-header">
+        <h2 class="modal-title" id="confirm-title">تغییرات ذخیره نشده‌اند</h2>
+      </div>
+      <div class="modal-body">
+        <p class="dialog-desc" id="confirm-desc">
+          این سند تغییر کرده است. پیش از ادامه می‌خواهید آن را دانلود کنید یا تغییرات را کنار بگذارید؟
+        </p>
+        <div class="dialog-actions">
+          <button type="button" class="soft-btn soft-btn--primary" id="confirm-save-btn">دانلود و ادامه</button>
+          <button type="button" class="soft-btn soft-btn--danger" id="confirm-discard-btn">ادامه بدون ذخیره</button>
+          <button type="button" class="soft-btn" id="confirm-cancel-btn">انصراف</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- iOS Home Screen Install Guide Sheet -->
+  <div class="modal-backdrop" id="ios-install-modal" hidden role="dialog" aria-modal="true" aria-labelledby="ios-install-title">
+    <div class="modal-card modal-card--sm">
+      <div class="modal-header">
+        <h2 class="modal-title" id="ios-install-title">نصب راست‌نگار روی آیفون</h2>
+        <button type="button" class="icon-btn icon-btn--sm" id="ios-install-close-btn" aria-label="بستن">
+          <span class="rn-icon rn-icon--close" aria-hidden="true"></span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <ol class="ios-guide-list">
+          <li>این صفحه را در مرورگر <strong>Safari</strong> باز نگه دارید.</li>
+          <li>دکمهٔ اشتراک‌گذاری (<strong>Share</strong>) در نوار پایین را بزنید.</li>
+          <li>گزینهٔ <strong>Add to Home Screen</strong> را انتخاب کنید تا راست‌نگار مثل یک اپ مستقل و آفلاین اجرا شود.</li>
+        </ol>
+        <div class="dialog-actions">
+          <button type="button" class="soft-btn soft-btn--primary" id="ios-install-ok-btn">متوجه شدم</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden File Input -->
+  <input type="file" id="file-input" hidden accept=".md,.markdown,.mkd,.mdown,.txt,text/markdown,text/plain">
+
+  <!-- Window-Level Clamped Hover Tooltip Overlay -->
+  <div class="tooltip-overlay" id="tooltip-overlay" hidden role="tooltip"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

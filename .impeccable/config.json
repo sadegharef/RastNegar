@@ -1,0 +1,35 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "web/app/index.html"
+        ],
+        "createdAt": "2026-12-27T12:34:39.230Z",
+        "reason": "Exact RastNegar warm paper theme token (#faf9f5/#f1f0e9) mirrored from crates/rastnegar-app/ui/theme.slint"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "web/app/index.html"
+        ],
+        "createdAt": "2026-12-27T12:34:39.367Z",
+        "reason": "Full-bleed workspace pane and compact 40px sticky toolbar strip matching app.slint"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "web/landing.css"
+        ],
+        "createdAt": "2026-12-27T12:34:46.586Z",
+        "reason": "Spec-mandated blockquote accent border (mirrors RastNegar theme)"
+      }
+    ]
+  }
+}

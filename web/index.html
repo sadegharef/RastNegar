@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="warm" data-palette="default">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" id="meta-theme-color" content="#faf9f5">
+  <title>راست‌نگار · پایانِ بهم‌ریختگی فایل‌های مارک‌داون فارسی</title>
+  <meta name="description" content="راست‌نگار بازکننده و ویرایشگر پیش‌فرض فایل‌های مارک‌داون فارسی است؛ نوشته‌شده با Rust خالص، با پشتیبانی بومی RTL، ۵ قلم فارسی و نسخهٔ وب آفلاین برای آیفون.">
+  <link rel="icon" type="image/png" href="./assets/branding/app-icon-512.png">
+  <link rel="apple-touch-icon" href="./assets/branding/app-icon-512.png">
+  <link rel="stylesheet" href="./shared/tokens.css">
+  <link rel="stylesheet" href="./landing.css">
+</head>
+<body>
+  <header class="site-nav" id="site-nav">
+    <div class="site-nav__inner">
+      <a class="site-brand" href="#top" aria-label="راست‌نگار">
+        <span class="brand-mark" aria-hidden="true">
+          <span class="rn-icon rn-icon--pen"></span>
+        </span>
+        <span class="site-brand__word">راست‌نگار</span>
+      </a>
+
+      <nav class="site-nav__links" aria-label="بخش‌های صفحه">
+        <a href="#why">چرا راست‌نگار؟</a>
+        <a href="#compare-tools">مقایسه</a>
+        <a href="#download">دانلود</a>
+      </nav>
+
+      <div class="site-nav__actions">
+        <button
+          type="button"
+          class="icon-toggle"
+          id="nav-theme-toggle"
+          aria-label="تغییر پوسته بین کاغذی و تیره"
+          title="تغییر پوسته"
+        >
+          <span class="theme-glyph" aria-hidden="true"></span>
+        </button>
+        <a class="btn btn--primary btn--nav" href="./app/">اجرا در مرورگر</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero__copy">
+        <h1 class="hero__title" id="hero-title">پایانِ بهم‌ریختگی فایل‌های مارک‌داون فارسی</h1>
+        <p class="hero__subtitle">
+          دیگر برای باز کردن یک فایل <code>.md</code> فارسی نه به Notepad بی‌روح قانع شوید و نه VS Code سنگین را بالا بیاورید. راست‌نگار با ۵ قلم فارسی، پشتیبانی بومی RTL و زیر ۱۰ مگابایت حافظه، همان لحظه باز می‌شود.
+        </p>
+
+        <div class="hero__cta-row">
+          <a class="btn btn--primary btn--lg" id="hero-primary-cta" href="#download">دریافت راست‌نگار</a>
+          <a class="quiet-link" id="hero-secondary-link" href="./app/">یا همین حالا در مرورگر امتحان کنید ←</a>
+        </div>
+      </div>
+
+      <div class="showcase" aria-label="پیش‌نمایش زندهٔ راست‌نگار">
+        <div class="showcase__rim" aria-hidden="true"></div>
+        <div class="showcase__window" id="showcase-window" data-mode="split" data-dir="rtl">
+          <div class="showcase__header">
+            <div class="showcase__file">
+              <span class="showcase__mark" aria-hidden="true">
+                <span class="rn-icon rn-icon--pen"></span>
+              </span>
+              <span class="showcase__filename">README.md</span>
+            </div>
+
+            <div class="seg-control showcase__modes" role="tablist" aria-label="حالت نمایش">
+              <button type="button" role="tab" class="seg-btn seg-btn--split is-active" data-mode="split" aria-selected="true">
+                <span class="rn-icon rn-icon--split" aria-hidden="true"></span>
+                <span>دوگانه</span>
+              </button>
+              <button type="button" role="tab" class="seg-btn" data-mode="edit" aria-selected="false">
+                <span class="rn-icon rn-icon--pen" aria-hidden="true"></span>
+                <span>ویرایش</span>
+              </button>
+              <button type="button" role="tab" class="seg-btn" data-mode="read" aria-selected="false">
+                <span class="rn-icon rn-icon--eye" aria-hidden="true"></span>
+                <span>مطالعه</span>
+              </button>
+            </div>
+
+            <a class="showcase__open" href="./app/">باز کردن تمام‌صفحه ←</a>
+          </div>
+
+          <div class="showcase__controls">
+            <div class="seg-control" role="group" aria-label="رنگ صفحه">
+              <button type="button" class="seg-btn seg-btn--sm is-active" data-set-theme="warm" aria-pressed="true">کاغذی</button>
+              <button type="button" class="seg-btn seg-btn--sm" data-set-theme="white" aria-pressed="false">روشن</button>
+              <button type="button" class="seg-btn seg-btn--sm" data-set-theme="dark" aria-pressed="false">تیره</button>
+            </div>
+
+            <div class="palette-row" role="group" aria-label="پالت رنگ برنامه">
+              <button type="button" class="swatch-btn swatch--default is-selected" data-set-palette="default" aria-label="آجری راست‌نگار" title="آجری راست‌نگار" aria-pressed="true"></button>
+              <button type="button" class="swatch-btn swatch--forest" data-set-palette="forest" aria-label="سبز جنگلی" title="سبز جنگلی" aria-pressed="false"></button>
+              <button type="button" class="swatch-btn swatch--sunset" data-set-palette="sunset" aria-label="سرخ غروب" title="سرخ غروب" aria-pressed="false"></button>
+              <button type="button" class="swatch-btn swatch--blue" data-set-palette="blue" aria-label="آبی آرام" title="آبی آرام" aria-pressed="false"></button>
+              <button type="button" class="swatch-btn swatch--dunes" data-set-palette="dunes" aria-label="خاکی کویر" title="خاکی کویر" aria-pressed="false"></button>
+              <button type="button" class="swatch-btn swatch--sea" data-set-palette="sea" aria-label="فیروزه‌ای دریا" title="فیروزه‌ای دریا" aria-pressed="false"></button>
+              <button type="button" class="swatch-btn swatch--city" data-set-palette="city" aria-label="بنفش شهری" title="بنفش شهری" aria-pressed="false"></button>
+            </div>
+          </div>
+
+          <div class="showcase__body">
+            <div class="showcase__reader" id="hero-reader-pane">
+              <article class="hero-paper" id="hero-preview-paper" aria-live="polite"></article>
+            </div>
+            <div class="showcase__divider" aria-hidden="true"></div>
+            <div class="showcase__editor" id="hero-editor-pane">
+              <label for="hero-editor" class="sr-only">ویرایشگر زندهٔ مارک‌داون</label>
+              <textarea
+                id="hero-editor"
+                spellcheck="false"
+                autocapitalize="off"
+                autocomplete="off"
+              ></textarea>
+            </div>
+          </div>
+
+          <div class="showcase__dock" aria-label="داک پایین نمونه">
+            <button type="button" class="dock-mini-btn" id="hero-dir-toggle" title="تغییر جهت متن" aria-label="تغییر جهت متن">
+              <span class="rn-icon rn-icon--text-dir" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="dock-mini-btn" id="hero-reset-doc" title="بازگرداندن متن نمونه" aria-label="بازگرداندن متن نمونه">
+              <span class="rn-icon rn-icon--file-plus" aria-hidden="true"></span>
+            </button>
+            <span class="dock-mini-sep" aria-hidden="true"></span>
+            <a class="dock-mini-btn dock-mini-btn--accent" href="./app/" title="ورود به ویرایشگر کامل" aria-label="ورود به ویرایشگر کامل">
+              <span class="rn-icon rn-icon--wide" aria-hidden="true"></span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="why" aria-labelledby="why-title">
+      <div class="container">
+        <h2 class="section__title section__title--branded" id="why-title">
+          <img class="section__logo" src="./assets/branding/app-icon-512.png" alt="" width="40" height="40" loading="lazy">
+          <span>چرا راست‌نگار؟</span>
+        </h2>
+
+        <div class="pillars">
+          <div class="pillar">
+            <h3 class="pillar__title">فارسی و RTL درجهٔ یک، بدون افزونه و دستکاری CSS</h3>
+            <p class="pillar__text">
+              از همان لحظهٔ نصب، جهت متن، علائم نگارشی، کلمات انگلیسی وسط جمله، بلوک‌های کد چپ‌به‌راست و ۵ قلم فارسی استاندارد (وزیر، شبنم، ساحل، صمیم و پرستو) بدون هیچ تنظیم اضافی درست نمایش داده می‌شوند.
+            </p>
+          </div>
+
+          <div class="pillar">
+            <h3 class="pillar__title">سبک مثل Notepad، خوانا مثل کتاب</h3>
+            <p class="pillar__text">
+              برخلاف ویرایشگرهای کد که صدها مگابایت رم می‌گیرند، راست‌نگار با Rust خالص نوشته شده و با حدود ۸.۹ مگابایت حافظه فوراً باز می‌شود؛ در نمای دوگانه هم کاغذ مطالعه سمت راست و ویرایشگر سمت چپ کنار هم قرار دارند.
+            </p>
+          </div>
+
+          <div class="pillar">
+            <h3 class="pillar__title">بازکنندهٔ واقعی فایل‌های <code>.md</code> روی سیستم شما</h3>
+            <p class="pillar__text">
+              نه حساب کاربری، نه ساختن پوشهٔ پروژه و نه تاریخچهٔ پنهان. روی هر فایل مارک‌داون دابل‌کلیک کنید، ویرایش کنید و همان لحظه روی همان فایل ذخیره شود؛ همراه با آیکون اختصاصی <code>.md</code> در سیستم‌عامل.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--tinted" id="compare-tools" aria-labelledby="tools-title">
+      <div class="container">
+        <h2 class="section__title" id="tools-title">راست‌نگار در برابر Notepad و VS Code</h2>
+
+        <div class="tools-wrap">
+          <table class="tools-table">
+            <thead>
+              <tr>
+                <th scope="col">معیار</th>
+                <th scope="col">راست‌نگار</th>
+                <th scope="col">Notepad</th>
+                <th scope="col">VS Code</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">پشتیبانی بومی فارسی و RTL در مارک‌داون</th>
+                <td data-label="راست‌نگار">کامل و پیش‌فرض</td>
+                <td data-label="Notepad">شکسته در متن ترکیبی</td>
+                <td data-label="VS Code">نیازمند افزونه و CSS</td>
+              </tr>
+              <tr>
+                <th scope="row">قلم‌های فارسی آماده</th>
+                <td data-label="راست‌نگار">۵ قلم تعبیه‌شده</td>
+                <td data-label="Notepad">فونت سادهٔ سیستم</td>
+                <td data-label="VS Code">نصب و تنظیم دستی</td>
+              </tr>
+              <tr>
+                <th scope="row">نمای دوگانهٔ مطالعه و ویرایش</th>
+                <td data-label="راست‌نگار">مطالعه راست / ویرایش چپ</td>
+                <td data-label="Notepad">ندارد</td>
+                <td data-label="VS Code">پیش‌نمایش پیش‌فرض چپ‌چین</td>
+              </tr>
+              <tr>
+                <th scope="row">جست‌وجوی هوشمند فارسی (ی/ي و ک/ك)</th>
+                <td data-label="راست‌نگار">دارد (با حذف اعراب)</td>
+                <td data-label="Notepad">ندارد</td>
+                <td data-label="VS Code">ندارد</td>
+              </tr>
+              <tr>
+                <th scope="row">مصرف حافظه (RAM)</th>
+                <td data-label="راست‌نگار">حدود ۸.۹ مگابایت (Rust)</td>
+                <td data-label="Notepad">کم</td>
+                <td data-label="VS Code">۱۸۰ تا ۴۰۰ مگابایت (Electron)</td>
+              </tr>
+              <tr>
+                <th scope="row">بازشدن آنی برای یک فایل <code>.md</code></th>
+                <td data-label="راست‌نگار">فوری + آیکون اختصاصی</td>
+                <td data-label="Notepad">فوری ولی خام</td>
+                <td data-label="VS Code">سنگین (محیط IDE کامل)</td>
+              </tr>
+              <tr>
+                <th scope="row">بهترین کاربرد</th>
+                <td data-label="راست‌نگار">خواندن و نوشتن مارک‌داون فارسی</td>
+                <td data-label="Notepad">یادداشت متنی ساده</td>
+                <td data-label="VS Code">برنامه‌نویسی و مدیریت پروژه</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="tools-note">
+          راست‌نگار جای محیط برنامه‌نویسی یا ابزارهای مدیریت پایگاه دانش را نمی‌گیرد؛ دقیقاً برای این ساخته شده که بازکنندهٔ پیش‌فرض و بی‌دردسر فایل‌های <code>.md</code> فارسی شما باشد.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="perf-title">
+      <div class="container">
+        <div class="perf-head">
+          <h2 class="section__title" id="perf-title">نوشته‌شده با Rust خالص، بدون موتور مرورگر</h2>
+          <p class="section__lead">
+            برخلاف ویرایشگرهای مبتنی بر Electron و WebView، راست‌نگار هیچ مرورگری را در پس‌زمینه اجرا نمی‌کند و تنها چند مگابایت حافظه اشغال می‌کند.
+          </p>
+        </div>
+
+        <div class="benchmarks">
+          <div class="bench-row">
+            <div class="bench-row__head">
+              <span class="bench-row__label">مصرف حافظهٔ خصوصی در ویندوز (Private RAM)</span>
+              <span class="bench-row__value">راست‌نگار: ۸.۹ مگابایت در برابر ۱۸۰ تا ۴۰۰ مگابایت</span>
+            </div>
+            <div class="bench-bars">
+              <div class="bench-bar-line">
+                <span class="bench-bar-name">راست‌نگار (Rust)</span>
+                <div class="bench-track" aria-hidden="true">
+                  <div class="bench-fill bench-fill--accent" style="width: 3%;"></div>
+                </div>
+                <span class="bench-num">۸.۹ MB</span>
+              </div>
+              <div class="bench-bar-line">
+                <span class="bench-bar-name">VS Code و ویرایشگرهای Electron</span>
+                <div class="bench-track" aria-hidden="true">
+                  <div class="bench-fill bench-fill--muted" style="width: 92%;"></div>
+                </div>
+                <span class="bench-num">۱۸۰ تا ۴۰۰ MB</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bench-row">
+            <div class="bench-row__head">
+              <span class="bench-row__label">حجم فایل اجرایی ویندوز</span>
+              <span class="bench-row__value">۱۰.۲ مگابایت با ۰ فایل DLL اضافه</span>
+            </div>
+            <div class="bench-bars">
+              <div class="bench-bar-line">
+                <span class="bench-bar-name">rastnegar.exe</span>
+                <div class="bench-track" aria-hidden="true">
+                  <div class="bench-fill bench-fill--green" style="width: 10%;"></div>
+                </div>
+                <span class="bench-num">۱۰.۲ MB</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="branding-pair">
+          <figure class="branding-item">
+            <img src="./assets/branding/app-icon-512.png" alt="آیکون برنامهٔ راست‌نگار" width="84" height="84" loading="lazy">
+            <figcaption>آیکون برنامهٔ راست‌نگار</figcaption>
+          </figure>
+          <figure class="branding-item">
+            <img src="./assets/branding/markdown-file-256.png" alt="آیکون اختصاصی فایل‌های مارک‌داون در راست‌نگار" width="84" height="84" loading="lazy">
+            <figcaption>آیکون اختصاصی فایل‌های <code>.md</code> هنگام تنظیم به‌عنوان برنامهٔ پیش‌فرض</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--tinted" id="compare" aria-labelledby="compare-title">
+      <div class="container">
+        <h2 class="section__title" id="compare-title">نسخهٔ نصبی در برابر نسخهٔ وب (PWA)</h2>
+
+        <div class="compare-wrap">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th scope="col">قابلیت</th>
+                <th scope="col">نسخهٔ وب (PWA)</th>
+                <th scope="col">نسخهٔ نصبی (Rust)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>نمای مطالعه، ویرایش و دوگانه</td>
+                <td><span class="cmp-yes" aria-label="دارد"><span class="rn-icon rn-icon--check"></span></span></td>
+                <td><span class="cmp-yes" aria-label="دارد"><span class="rn-icon rn-icon--check"></span></span></td>
+              </tr>
+              <tr>
+                <td>سه پوسته و هفت پالت رنگ</td>
+                <td><span class="cmp-yes" aria-label="دارد"><span class="rn-icon rn-icon--check"></span></span></td>
+                <td><span class="cmp-yes" aria-label="دارد"><span class="rn-icon rn-icon--check"></span></span></td>
+              </tr>
+              <tr>
+                <td>پنج قلم فارسی تعبیه‌شده</td>
+                <td><span class="cmp-yes" aria-label="دارد"><span class="rn-icon rn-icon--check"></span></span></td>
+                <td><span class="cmp-yes" aria-label="دارد"><span class="rn-icon rn-icon--check"></span></span></td>
+              </tr>
+              <tr>
+                <td>داک شناور و نوار قالب‌بندی</td>
+                <td><span class="cmp-yes" aria-label="دارد"><span class="rn-icon rn-icon--check"></span></span></td>
+                <td><span class="cmp-yes" aria-label="دارد"><span class="rn-icon rn-icon--check"></span></span></td>
+              </tr>
+              <tr>
+                <td>جست‌وجو و جایگزینی فارسی (ي و ك)</td>
+                <td><span class="cmp-yes" aria-label="دارد"><span class="rn-icon rn-icon--check"></span></span></td>
+                <td><span class="cmp-yes" aria-label="دارد"><span class="rn-icon rn-icon--check"></span></span></td>
+              </tr>
+              <tr>
+                <td>باز کردن و خروجی فایل <code>.md</code></td>
+                <td><span class="cmp-yes" aria-label="دارد"><span class="rn-icon rn-icon--check"></span></span></td>
+                <td><span class="cmp-yes" aria-label="دارد"><span class="rn-icon rn-icon--check"></span></span></td>
+              </tr>
+              <tr>
+                <td>کارکرد کاملاً آفلاین</td>
+                <td><span class="cmp-yes" aria-label="دارد"><span class="rn-icon rn-icon--check"></span></span></td>
+                <td><span class="cmp-yes" aria-label="دارد"><span class="rn-icon rn-icon--check"></span></span></td>
+              </tr>
+              <tr class="compare-group-row">
+                <th scope="rowgroup" colspan="3">اختصاصی نسخهٔ نصبی بومی</th>
+              </tr>
+              <tr>
+                <td>ذخیرهٔ آنی و خودکار مستقیم روی همان فایل</td>
+                <td><span class="cmp-no" aria-label="فقط در نسخهٔ نصبی"></span></td>
+                <td><span class="cmp-yes" aria-label="دارد"><span class="rn-icon rn-icon--check"></span></span></td>
+              </tr>
+              <tr>
+                <td>ثبت به‌عنوان برنامهٔ پیش‌فرض با آیکون اختصاصی <code>.md</code></td>
+                <td><span class="cmp-no" aria-label="فقط در نسخهٔ نصبی"></span></td>
+                <td><span class="cmp-yes" aria-label="دارد"><span class="rn-icon rn-icon--check"></span></span></td>
+              </tr>
+              <tr>
+                <td>تشخیص تغییر خارجی فایل روی دیسک</td>
+                <td><span class="cmp-no" aria-label="فقط در نسخهٔ نصبی"></span></td>
+                <td><span class="cmp-yes" aria-label="دارد"><span class="rn-icon rn-icon--check"></span></span></td>
+              </tr>
+              <tr>
+                <td>اجرای مستقل بدون مرورگر (زیر ۱۰ مگابایت رم)</td>
+                <td><span class="cmp-no" aria-label="فقط در نسخهٔ نصبی"></span></td>
+                <td><span class="cmp-yes" aria-label="دارد"><span class="rn-icon rn-icon--check"></span></span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="download" aria-labelledby="download-title">
+      <div class="container">
+        <h2 class="section__title" id="download-title">دریافت راست‌نگار برای دستگاه شما</h2>
+
+        <div class="downloads">
+          <div class="dl-row" data-os="windows">
+            <div class="dl-row__info">
+              <h3 class="dl-row__name">Windows</h3>
+              <p class="dl-row__desc">
+                نصاب بدون نیاز به دسترسی ادمین (<code>RastNegar-Setup.exe</code>) و نسخهٔ پرتابل (<code>rastnegar.exe</code>) همراه با ثبت پیش‌فرض فایل‌های مارک‌داون (<code>.md</code>)
+              </p>
+            </div>
+            <a class="btn btn--outline dl-row__btn" href="https://github.com/sadegharef/RastNegar/releases/latest" target="_blank" rel="noopener noreferrer">دریافت برای ویندوز</a>
+          </div>
+
+          <div class="dl-row" data-os="linux">
+            <div class="dl-row__info">
+              <h3 class="dl-row__name">Linux</h3>
+              <p class="dl-row__desc">
+                بستهٔ آمادهٔ <code>.deb</code> برای Debian و Ubuntu و آرشیو پرتابل همراه با ثبت نوع فایل MIME و آیکون اختصاصی فایل‌های <code>.md</code>
+              </p>
+            </div>
+            <a class="btn btn--outline dl-row__btn" href="https://github.com/sadegharef/RastNegar/releases/latest" target="_blank" rel="noopener noreferrer">دریافت برای لینوکس</a>
+          </div>
+
+          <div class="dl-row" data-os="macos">
+            <div class="dl-row__info">
+              <h3 class="dl-row__name">macOS</h3>
+              <p class="dl-row__desc">
+                فایل نصبی <code>RastNegar-macOS.dmg</code> با آیکون بومی برنامه و فایل‌های مارک‌داون در Finder
+              </p>
+            </div>
+            <a class="btn btn--outline dl-row__btn" href="https://github.com/sadegharef/RastNegar/releases/latest" target="_blank" rel="noopener noreferrer">دریافت برای مک</a>
+          </div>
+
+          <div class="dl-row" data-os="android">
+            <div class="dl-row__info">
+              <h3 class="dl-row__name">Android</h3>
+              <p class="dl-row__desc">
+                فایل نصب مستقیم <code>RastNegar-Android.apk</code> برای باز کردن و ویرایش فایل‌های <code>.md</code> و <code>.txt</code>
+              </p>
+            </div>
+            <a class="btn btn--outline dl-row__btn" href="https://github.com/sadegharef/RastNegar/releases/latest" target="_blank" rel="noopener noreferrer">دریافت برای اندروید</a>
+          </div>
+
+          <div class="dl-row dl-row--ios" data-os="ios" id="ios-guide">
+            <div class="dl-row__info">
+              <h3 class="dl-row__name">iOS (آیفون و آیپد)</h3>
+              <p class="dl-row__desc">
+                استفاده از نسخهٔ وب نصب‌پذیر (پیشنهاد رسمی برای آیفون):
+              </p>
+              <ol class="ios-steps">
+                <li>نسخهٔ وب را در Safari باز کنید.</li>
+                <li>دکمهٔ اشتراک‌گذاری (Share) را بزنید.</li>
+                <li>گزینهٔ Add to Home Screen را انتخاب کنید تا مثل یک اپ مستقل و آفلاین روی گوشی بماند.</li>
+              </ol>
+              <a class="quiet-link dl-row__secondary" href="https://github.com/sadegharef/RastNegar/releases/latest" target="_blank" rel="noopener noreferrer">دریافت پروژهٔ Xcode بدون امضا ←</a>
+            </div>
+            <a class="btn btn--primary dl-row__btn" href="./app/">باز کردن نسخهٔ وب</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="closing" aria-labelledby="closing-title">
+      <div class="container closing__inner">
+        <h2 class="closing__title" id="closing-title">یک برگ کاغذ آرام برای نوشته‌های فارسی شما</h2>
+        <a class="btn btn--primary btn--lg" href="./app/">باز کردن نسخهٔ وب</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span class="site-footer__brand">راست‌نگار · نرم‌افزار متن‌باز</span>
+      <nav class="site-footer__links" aria-label="پیوندهای پایین صفحه">
+        <a href="https://github.com/sadegharef/RastNegar" target="_blank" rel="noopener noreferrer">مخزن GitHub</a>
+        <a href="https://github.com/sadegharef/RastNegar/releases/latest" target="_blank" rel="noopener noreferrer">انتشارها</a>
+        <a href="./app/">نسخهٔ وب</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script type="module" src="./landing.js"></script>
+</body>
+</html>
