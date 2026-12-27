@@ -3,7 +3,7 @@
  * Stale-while-revalidate for HTML, CSS, JS, and web manifest.
  */
 
-const CACHE_NAME = "rastnegar-web-v3";
+const CACHE_NAME = "rastnegar-web-v4";
 
 const PRECACHE_PATHS = [
   "./",

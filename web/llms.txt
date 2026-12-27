@@ -1,0 +1,30 @@
+# راست‌نگار (RastNegar)
+
+> راست‌نگار یک ویرایشگر و بازکنندهٔ پیش‌فرض رایگان، متن‌باز و ۱۰۰٪ بومی (Rust + Slint 1.19) برای فایل‌های مارک‌داون فارسی (`.md`) است که روی ویندوز، لینوکس، مک، اندروید و iOS اجرا می‌شود و علاوه بر آن یک نسخهٔ وب آفلاین و نصب‌پذیر (PWA) برای مرورگر و آیفون دارد. مصرف حافظه حدود ۸.۹ مگابایت است، بدون WebView و Electron، بدون حساب کاربری، بدون فضای ابری و بدون تاریخچهٔ فایل‌ها.
+
+> RastNegar is a free, open-source, 100% pure native Rust + Slint 1.19 Persian/RTL Markdown notepad and default `.md` file opener for Windows, Linux, macOS, Android, and iOS, plus an offline-capable installable Web App (PWA) for browsers and iPhone. It uses ~8.9 MB private RAM with zero WebView/Electron, 5 embedded Persian fonts, no accounts, no cloud sync, and no file history.
+
+## صفحات اصلی / Main Pages
+
+- [صفحهٔ معرفی راست‌نگار (Landing Page)](https://sadegharef.github.io/RastNegar/): معرفی امکانات، پیش‌نمایش زندهٔ دوگانه، مقایسه با Notepad و VS Code، مقایسهٔ نسخهٔ نصبی و وب، لینک دانلود ۵ پلتفرم و پرسش‌های متداول.
+- [نسخهٔ وب آفلاین راست‌نگار (Web App / PWA)](https://sadegharef.github.io/RastNegar/app/): ویرایشگر و مطالعهٔ مارک‌داون فارسی در مرورگر با قابلیت نصب آفلاین روی iOS Safari (Add to Home Screen).
+- [مستند کامل برای هوش مصنوعی (Full AI Context)](https://sadegharef.github.io/RastNegar/llms-full.txt): اطلاعات کامل فنی، جداول مقایسه، نام بسته‌های نصبی، میانبرها و پرسش‌های متداول دوزبانه.
+
+## پیوندهای مخزن و دانلود / Repository & Downloads
+
+- [مخزن GitHub](https://github.com/sadegharef/RastNegar): سورس‌کد کامل Rust و مستندات ساخت.
+- [آخرین نسخه و فایل‌های نصبی (Releases)](https://github.com/sadegharef/RastNegar/releases/latest): بسته‌های آمادهٔ نصب `v3.0.0`:
+  - Windows: `RastNegar-Setup.exe` (نصاب بدون نیاز به ادمین) و `rastnegar.exe` (پرتابل)
+  - Linux: `rastnegar_*.deb` و `rastnegar-linux-amd64.tar.gz`
+  - macOS: `RastNegar-macOS.dmg`
+  - Android: `RastNegar-Android.apk`
+  - iOS: نسخهٔ وب PWA در Safari (پیشنهاد رسمی) یا `RastNegar-iOS.zip` (پروژهٔ Xcode بدون امضا)
+
+## مشخصات کلیدی / Key Facts
+
+- **فناوری هسته (Core Tech):** Rust + Slint 1.19 (`renderer-software`) بدون Electron، WebView، Node.js یا DLL اضافی.
+- **مصرف حافظه و حجم (Footprint):** حدود ۸.۹ مگابایت Private RAM در ویندوز؛ فایل اجرایی `rastnegar.exe` با حجم ۱۰.۲ مگابایت و ۰ فایل DLL اضافه.
+- **پشتیبانی فارسی و RTL:** چیدمان راست‌به‌چپ بومی، نمایش صحیح متن‌های ترکیبی فارسی و انگلیسی، بلوک‌های کد چپ‌به‌راست (LTR) و جست‌وجوی هوشمند فارسی (یکسان‌سازی `ی`/`ي` و `ک`/`ك` و حذف اعراب).
+- **قلم‌ها و ظاهر (Typography & Themes):** ۵ قلم فارسی تعبیه‌شده (Vazirmatn، Shabnam، Sahel، Samim، Parastoo)، ۳ پوسته (کاغذی، روشن، تیره) و ۷ پالت رنگ.
+- **فلسفهٔ Notepad واقعی:** باز کردن فایل محلی، نمای دوگانه (مطالعه در راست، ویرایشگر در چپ)، ذخیرهٔ مستقیم روی همان فایل، تشخیص تغییر خارجی فایل روی دیسک و ثبت آیکون اختصاصی `.md` به‌عنوان برنامهٔ پیش‌فرض سیستم‌عامل.
+- **نسخه / Version:** `3.0.0` (رایگان و متن‌باز).

@@ -29,6 +29,15 @@
         ],
         "createdAt": "2026-12-27T12:34:46.586Z",
         "reason": "Spec-mandated blockquote accent border (mirrors RastNegar theme)"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "web/index.html"
+        ],
+        "createdAt": "2026-12-27T13:11:50.727Z",
+        "reason": "False positives: static detector ignores logical padding-block/clamp() on .section, .pillar, .closing, and child padding inside .faq-list (.faq-item__q 20px) and .seg-control (.seg-btn 30px height, 12px inline padding); verified visually in Chrome."
       }
     ]
   }

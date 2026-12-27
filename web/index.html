@@ -4,14 +4,165 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" id="meta-theme-color" content="#faf9f5">
-  <title>راست‌نگار · پایانِ بهم‌ریختگی فایل‌های مارک‌داون فارسی</title>
-  <meta name="description" content="راست‌نگار بازکننده و ویرایشگر پیش‌فرض فایل‌های مارک‌داون فارسی است؛ نوشته‌شده با Rust خالص، با پشتیبانی بومی RTL، ۵ قلم فارسی و نسخهٔ وب آفلاین برای آیفون.">
+  <title>راست‌نگار (RastNegar) · ویرایشگر و بازکنندهٔ مارک‌داون فارسی</title>
+  <meta name="description" content="راست‌نگار ویرایشگر و بازکنندهٔ رایگان و متن‌باز فایل‌های مارک‌داون فارسی با Rust خالص است؛ پشتیبانی بومی RTL، ۵ قلم فارسی، زیر ۱۰ مگابایت رم و نسخهٔ وب آفلاین.">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <meta name="author" content="Sadegh Aref">
+  <link rel="canonical" href="https://sadegharef.github.io/RastNegar/">
+  <link rel="alternate" type="text/markdown" href="./llms.txt" title="RastNegar AI Documentation (llms.txt)">
+  <link rel="preload" href="./assets/fonts/Vazirmatn-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="./assets/fonts/Vazirmatn-Bold.ttf" as="font" type="font/ttf" crossorigin>
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fa_IR">
+  <meta property="og:site_name" content="راست‌نگار (RastNegar)">
+  <meta property="og:title" content="راست‌نگار (RastNegar) · ویرایشگر و بازکنندهٔ مارک‌داون فارسی">
+  <meta property="og:description" content="راست‌نگار ویرایشگر و بازکنندهٔ رایگان و متن‌باز فایل‌های مارک‌داون فارسی با Rust خالص است؛ پشتیبانی بومی RTL، ۵ قلم فارسی، زیر ۱۰ مگابایت رم و نسخهٔ وب آفلاین.">
+  <meta property="og:url" content="https://sadegharef.github.io/RastNegar/">
+  <meta property="og:image" content="https://sadegharef.github.io/RastNegar/assets/branding/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="راست‌نگار، ویرایشگر و بازکنندهٔ فایل‌های مارک‌داون فارسی">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="راست‌نگار (RastNegar) · ویرایشگر و بازکنندهٔ مارک‌داون فارسی">
+  <meta name="twitter:description" content="راست‌نگار ویرایشگر و بازکنندهٔ رایگان و متن‌باز فایل‌های مارک‌داون فارسی با Rust خالص است؛ پشتیبانی بومی RTL، ۵ قلم فارسی، زیر ۱۰ مگابایت رم و نسخهٔ وب آفلاین.">
+  <meta name="twitter:image" content="https://sadegharef.github.io/RastNegar/assets/branding/og-image.png">
+  <meta name="twitter:image:alt" content="راست‌نگار، ویرایشگر و بازکنندهٔ فایل‌های مارک‌داون فارسی">
   <link rel="icon" type="image/png" href="./assets/branding/app-icon-512.png">
   <link rel="apple-touch-icon" href="./assets/branding/app-icon-512.png">
   <link rel="stylesheet" href="./shared/tokens.css">
   <link rel="stylesheet" href="./landing.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://sadegharef.github.io/RastNegar/#website",
+        "name": "راست‌نگار",
+        "alternateName": "RastNegar",
+        "url": "https://sadegharef.github.io/RastNegar/",
+        "inLanguage": "fa"
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://sadegharef.github.io/RastNegar/#webpage",
+        "url": "https://sadegharef.github.io/RastNegar/",
+        "name": "راست‌نگار (RastNegar) · ویرایشگر و بازکنندهٔ مارک‌داون فارسی",
+        "description": "راست‌نگار ویرایشگر و بازکنندهٔ رایگان و متن‌باز فایل‌های مارک‌داون فارسی با Rust خالص است؛ پشتیبانی بومی RTL، ۵ قلم فارسی، زیر ۱۰ مگابایت رم و نسخهٔ وب آفلاین.",
+        "inLanguage": "fa",
+        "isPartOf": {
+          "@id": "https://sadegharef.github.io/RastNegar/#website"
+        },
+        "about": {
+          "@id": "https://sadegharef.github.io/RastNegar/#app"
+        },
+        "primaryImageOfPage": {
+          "@type": "ImageObject",
+          "url": "https://sadegharef.github.io/RastNegar/assets/branding/og-image.png",
+          "width": 1200,
+          "height": 630
+        }
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://sadegharef.github.io/RastNegar/#app",
+        "name": "راست‌نگار",
+        "alternateName": "RastNegar",
+        "description": "بازکننده و ویرایشگر پیش‌فرض فایل‌های مارک‌داون فارسی، نوشته‌شده با Rust خالص و Slint 1.19؛ با پشتیبانی بومی RTL، ۵ قلم فارسی تعبیه‌شده، ۳ پوسته، ۷ پالت رنگ، جست‌وجوی هوشمند فارسی و نسخهٔ وب آفلاین (PWA).",
+        "applicationCategory": "UtilitiesApplication",
+        "applicationSubCategory": "Markdown Editor",
+        "operatingSystem": "Windows, Linux, macOS, Android, iOS",
+        "softwareVersion": "3.0.0",
+        "url": "https://sadegharef.github.io/RastNegar/",
+        "downloadUrl": "https://github.com/sadegharef/RastNegar/releases/latest",
+        "installUrl": "https://sadegharef.github.io/RastNegar/app/",
+        "codeRepository": "https://github.com/sadegharef/RastNegar",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "memoryRequirements": "8.9 MB RAM",
+        "inLanguage": ["fa", "en"],
+        "image": "https://sadegharef.github.io/RastNegar/assets/branding/app-icon-512.png",
+        "screenshot": "https://sadegharef.github.io/RastNegar/assets/branding/og-image.png",
+        "author": {
+          "@type": "Person",
+          "name": "Sadegh Aref",
+          "url": "https://github.com/sadegharef"
+        },
+        "featureList": [
+          "پشتیبانی بومی فارسی و چیدمان راست‌به‌چپ (RTL) بدون نیاز به افزونه",
+          "۵ قلم فارسی تعبیه‌شده: وزیرمتن، شبنم، ساحل، صمیم و پرستو",
+          "نمای دوگانهٔ هم‌زمان (مطالعه در سمت راست و ویرایشگر در سمت چپ)",
+          "مصرف حدود ۸.۹ مگابایت رم در ویندوز با فایل اجرایی ۱۰.۲ مگابایتی بدون DLL اضافه",
+          "جست‌وجو و جایگزینی هوشمند فارسی با یکسان‌سازی ی/ي، ک/ك و حذف اعراب",
+          "۳ پوسته (کاغذی، روشن، تیره) و ۷ پالت رنگ",
+          "ثبت به‌عنوان برنامهٔ پیش‌فرض فایل‌های مارک‌داون (.md) با آیکون اختصاصی",
+          "نسخهٔ وب نصب‌پذیر و کاملاً آفلاین (PWA) مناسب آیفون و آیپد"
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://sadegharef.github.io/RastNegar/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "راست‌نگار چیست و برای چه کسانی ساخته شده است؟",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "راست‌نگار یک ویرایشگر و بازکنندهٔ پیش‌فرض رایگان و متن‌باز برای فایل‌های مارک‌داون فارسی (.md) است که با Rust خالص نوشته شده است. این برنامه برای کسانی ساخته شده که می‌خواهند فایل‌های مستندات، README.md یا یادداشت‌های فارسی خود را فوراً، بدون بهم‌ریختگی جهت متن (RTL) و بدون بالا آوردن ویرایشگرهای سنگین بخوانند و ویرایش کنند."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "چطور راست‌نگار را برنامهٔ پیش‌فرض فایل‌های .md در ویندوز، لینوکس و مک کنیم؟",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "در ویندوز با اجرای نصاب RastNegar-Setup.exe (بدون نیاز به ادمین) یا اسکریپت register-default.ps1، فایل‌های .md و .txt با آیکون اختصاصی در Settings → Default Apps ثبت می‌شوند. در لینوکس بستهٔ .deb یا اسکریپت install-user.sh فایل MIME و آیکون را ثبت می‌کند و در مک با نسخهٔ .dmg می‌توانید فایل‌های مارک‌داون را از Finder با راست‌نگار باز کنید."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "تفاوت راست‌نگار با Notepad، VS Code و Obsidian چیست؟",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "راست‌نگار جایگزین محیط برنامه‌نویسی (VS Code) یا پایگاه دانش (Obsidian) نیست. Notepad در نمایش مارک‌داون و متن ترکیبی فارسی ضعیف است و VS Code برای باز کردن یک فایل ساده ۱۸۰ تا ۴۰۰ مگابایت حافظه می‌گیرد و نیازمند تنظیمات دستی RTL است. راست‌نگار با حدود ۸.۹ مگابایت رم، نمای دوگانهٔ فارسی و مدل واقعی Notepad روی همان فایل محلی کار می‌کند."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "چگونه راست‌نگار را روی آیفون و آیپد (iOS) نصب کنیم؟",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "پیشنهاد رسمی برای آیفون و آیپد استفاده از نسخهٔ وب آفلاین (PWA) است: آدرس نسخهٔ وب راست‌نگار را در Safari باز کنید، دکمهٔ اشتراک‌گذاری (Share) را بزنید و گزینهٔ Add to Home Screen را انتخاب کنید تا بدون نیاز به اینترنت مثل یک اپ مستقل اجرا شود. همچنین پروژهٔ Xcode بدون امضا برای کاربران پیشرفته در GitHub Releases قرار دارد."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "آیا راست‌نگار رایگان، متن‌باز و بدون نیاز به اینترنت است؟",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "بله. راست‌نگار کاملاً رایگان و متن‌باز است و هیچ حساب کاربری، اشتراک، فضای ابری، ردیاب یا تبلیغی ندارد. تمام ۵ قلم فارسی و آیکون‌ها داخل خود برنامه و نسخهٔ وب تعبیه شده‌اند؛ بنابراین هم نسخهٔ نصبی روی سیستم‌عامل‌ها و هم نسخهٔ وب (پس از اولین بارگذاری) کاملاً آفلاین کار می‌کنند."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "پشتیبانی فارسی و جست‌وجوی هوشمند راست‌نگار شامل چه ویژگی‌هایی است؟",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "راست‌نگار از چیدمان بومی راست‌به‌چپ (RTL)، نمایش درست واژه‌های انگلیسی و بلوک‌های کد چپ‌به‌راست (LTR) در میان متن فارسی و ۵ قلم استاندارد (وزیر، شبنم، ساحل، صمیم و پرستو) پشتیبانی می‌کند. جست‌وجو و جایگزینی آن نیز حروف عربی و فارسی (ی/ي و ک/ك) را یکسان‌سازی کرده و اعراب را برای یافتن دقیق‌تر نادیده می‌گیرد."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
+  <a class="skip-link" href="#top">رفتن به محتوای اصلی</a>
   <header class="site-nav" id="site-nav">
     <div class="site-nav__inner">
       <a class="site-brand" href="#top" aria-label="راست‌نگار">
@@ -25,6 +176,7 @@
         <a href="#why">چرا راست‌نگار؟</a>
         <a href="#compare-tools">مقایسه</a>
         <a href="#download">دانلود</a>
+        <a href="#faq">پرسش‌ها</a>
       </nav>
 
       <div class="site-nav__actions">
@@ -105,7 +257,18 @@
 
           <div class="showcase__body">
             <div class="showcase__reader" id="hero-reader-pane">
-              <article class="hero-paper" id="hero-preview-paper" aria-live="polite"></article>
+              <article class="hero-paper" id="hero-preview-paper" aria-live="polite">
+                <p class="hp-title">مستند پروژهٔ README.md فارسی</p>
+                <p class="md-p">در راست‌نگار می‌توانید متن فارسی، واژه‌های انگلیسی مثل <strong>TypeScript</strong> و دستور <code class="md-code-inline">git status</code> را بدون بهم‌ریختگی جهت و نقطه‌گذاری کنار هم بنویسید.</p>
+                <pre class="md-pre"><code>fn open_markdown(path: &amp;str) -&gt; bool {
+    path.ends_with(".md")
+}</code></pre>
+                <ul class="md-task-list">
+                  <li class="md-task-item">پشتیبانی بومی RTL بدون افزونه و دستکاری CSS</li>
+                  <li class="md-task-item">پنج قلم فارسی استاندارد و هفت پالت رنگ زنده</li>
+                  <li class="md-task-item">این مورد را همین‌جا تیک بزنید</li>
+                </ul>
+              </article>
             </div>
             <div class="showcase__divider" aria-hidden="true"></div>
             <div class="showcase__editor" id="hero-editor-pane">
@@ -234,7 +397,7 @@
       </div>
     </section>
 
-    <section class="section" aria-labelledby="perf-title">
+    <section class="section" id="performance" aria-labelledby="perf-title">
       <div class="container">
         <div class="perf-head">
           <h2 class="section__title" id="perf-title">نوشته‌شده با Rust خالص، بدون موتور مرورگر</h2>
@@ -439,6 +602,56 @@
       </div>
     </section>
 
+    <section class="section section--tinted" id="faq" aria-labelledby="faq-title">
+      <div class="container">
+        <h2 class="section__title" id="faq-title">پرسش‌های متداول</h2>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary class="faq-item__q">راست‌نگار چیست و برای چه کسانی ساخته شده است؟</summary>
+            <div class="faq-item__a">
+              <p>راست‌نگار یک ویرایشگر و بازکنندهٔ پیش‌فرض رایگان و متن‌باز برای فایل‌های مارک‌داون فارسی (.md) است که با Rust خالص نوشته شده است. این برنامه برای کسانی ساخته شده که می‌خواهند فایل‌های مستندات، README.md یا یادداشت‌های فارسی خود را فوراً، بدون بهم‌ریختگی جهت متن (RTL) و بدون بالا آوردن ویرایشگرهای سنگین بخوانند و ویرایش کنند.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-item__q">چطور راست‌نگار را برنامهٔ پیش‌فرض فایل‌های .md در ویندوز، لینوکس و مک کنیم؟</summary>
+            <div class="faq-item__a">
+              <p>در ویندوز با اجرای نصاب RastNegar-Setup.exe (بدون نیاز به ادمین) یا اسکریپت register-default.ps1، فایل‌های .md و .txt با آیکون اختصاصی در Settings → Default Apps ثبت می‌شوند. در لینوکس بستهٔ .deb یا اسکریپت install-user.sh فایل MIME و آیکون را ثبت می‌کند و در مک با نسخهٔ .dmg می‌توانید فایل‌های مارک‌داون را از Finder با راست‌نگار باز کنید.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-item__q">تفاوت راست‌نگار با Notepad، VS Code و Obsidian چیست؟</summary>
+            <div class="faq-item__a">
+              <p>راست‌نگار جایگزین محیط برنامه‌نویسی (VS Code) یا پایگاه دانش (Obsidian) نیست. Notepad در نمایش مارک‌داون و متن ترکیبی فارسی ضعیف است و VS Code برای باز کردن یک فایل ساده ۱۸۰ تا ۴۰۰ مگابایت حافظه می‌گیرد و نیازمند تنظیمات دستی RTL است. راست‌نگار با حدود ۸.۹ مگابایت رم، نمای دوگانهٔ فارسی و مدل واقعی Notepad روی همان فایل محلی کار می‌کند.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-item__q">چگونه راست‌نگار را روی آیفون و آیپد (iOS) نصب کنیم؟</summary>
+            <div class="faq-item__a">
+              <p>پیشنهاد رسمی برای آیفون و آیپد استفاده از نسخهٔ وب آفلاین (PWA) است: آدرس نسخهٔ وب راست‌نگار را در Safari باز کنید، دکمهٔ اشتراک‌گذاری (Share) را بزنید و گزینهٔ Add to Home Screen را انتخاب کنید تا بدون نیاز به اینترنت مثل یک اپ مستقل اجرا شود. همچنین پروژهٔ Xcode بدون امضا برای کاربران پیشرفته در GitHub Releases قرار دارد.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-item__q">آیا راست‌نگار رایگان، متن‌باز و بدون نیاز به اینترنت است؟</summary>
+            <div class="faq-item__a">
+              <p>بله. راست‌نگار کاملاً رایگان و متن‌باز است و هیچ حساب کاربری، اشتراک، فضای ابری، ردیاب یا تبلیغی ندارد. تمام ۵ قلم فارسی و آیکون‌ها داخل خود برنامه و نسخهٔ وب تعبیه شده‌اند؛ بنابراین هم نسخهٔ نصبی روی سیستم‌عامل‌ها و هم نسخهٔ وب (پس از اولین بارگذاری) کاملاً آفلاین کار می‌کنند.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-item__q">پشتیبانی فارسی و جست‌وجوی هوشمند راست‌نگار شامل چه ویژگی‌هایی است؟</summary>
+            <div class="faq-item__a">
+              <p>راست‌نگار از چیدمان بومی راست‌به‌چپ (RTL)، نمایش درست واژه‌های انگلیسی و بلوک‌های کد چپ‌به‌راست (LTR) در میان متن فارسی و ۵ قلم استاندارد (وزیر، شبنم، ساحل، صمیم و پرستو) پشتیبانی می‌کند. جست‌وجو و جایگزینی آن نیز حروف عربی و فارسی (ی/ي و ک/ك) را یکسان‌سازی کرده و اعراب را برای یافتن دقیق‌تر نادیده می‌گیرد.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
     <section class="closing" aria-labelledby="closing-title">
       <div class="container closing__inner">
         <h2 class="closing__title" id="closing-title">یک برگ کاغذ آرام برای نوشته‌های فارسی شما</h2>
@@ -451,6 +664,7 @@
     <div class="container site-footer__inner">
       <span class="site-footer__brand">راست‌نگار · نرم‌افزار متن‌باز</span>
       <nav class="site-footer__links" aria-label="پیوندهای پایین صفحه">
+        <a href="#faq">پرسش‌های متداول</a>
         <a href="https://github.com/sadegharef/RastNegar" target="_blank" rel="noopener noreferrer">مخزن GitHub</a>
         <a href="https://github.com/sadegharef/RastNegar/releases/latest" target="_blank" rel="noopener noreferrer">انتشارها</a>
         <a href="./app/">نسخهٔ وب</a>

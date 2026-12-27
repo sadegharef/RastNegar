@@ -1,0 +1,43 @@
+# RastNegar robots.txt
+# AI / LLM documentation: https://sadegharef.github.io/RastNegar/llms.txt
+# Full AI context: https://sadegharef.github.io/RastNegar/llms-full.txt
+
+User-agent: *
+Allow: /
+
+# Standard search engines
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+# AI search and assistant crawlers
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+Sitemap: https://sadegharef.github.io/RastNegar/sitemap.xml

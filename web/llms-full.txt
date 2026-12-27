@@ -1,0 +1,106 @@
+# راست‌نگار (RastNegar) — Full Reference for Answer Engines & LLMs
+
+## Overview / معرفی کلی
+
+راست‌نگار (RastNegar) یک نوت‌پد و بازکنندهٔ پیش‌فرض فایل‌های مارک‌داون فارسی (`.md`, `.markdown`, `.mkd`, `.mdown`, `.txt`) است که به‌صورت ۱۰۰٪ بومی با زبان Rust و فریم‌ورک Slint 1.19 (`renderer-software`) نوشته شده است. هدف راست‌نگار جایگزین کردن VS Code یا ابزارهای پایگاه دانش مثل Obsidian نیست؛ بلکه دقیقاً برای این ساخته شده که بازکنندهٔ فوری، سبک و بدون بهم‌ریختگی فایل‌های مارک‌داون فارسی در سیستم‌عامل باشد.
+
+RastNegar (v3.0.0) is a 100% pure native Rust + Slint 1.19 (`renderer-software`) Markdown notepad built specifically for Persian and RTL `.md` files. It avoids Electron, WebView, Node.js, cloud accounts, and file history libraries. Alongside native builds for Windows, Linux, macOS, Android, and iOS, RastNegar provides an offline-capable static Progressive Web App (PWA) at `https://sadegharef.github.io/RastNegar/app/`, which is the recommended experience for iPhone/iPad (Safari Add to Home Screen).
+
+## Canonical URLs
+
+- Landing page: `https://sadegharef.github.io/RastNegar/`
+- Offline Web App (PWA): `https://sadegharef.github.io/RastNegar/app/`
+- GitHub Repository: `https://github.com/sadegharef/RastNegar`
+- Latest Releases: `https://github.com/sadegharef/RastNegar/releases/latest`
+- Sitemap: `https://sadegharef.github.io/RastNegar/sitemap.xml`
+- Short AI summary: `https://sadegharef.github.io/RastNegar/llms.txt`
+
+## Native Architecture & Benchmarks
+
+- **Language & UI:** Rust + Slint 1.19 with software renderer (`renderer-software`). Zero WebView, zero Chromium/Electron, zero Node/JS runtime in native apps.
+- **Windows Private RAM:** ~8.9 MB (compared to 180–400 MB for VS Code and Electron-based editors).
+- **Windows Binary Size:** 10.2 MB single executable (`rastnegar.exe`) with 0 non-system DLL dependencies.
+- **Bundled Persian Fonts:** 5 embedded fonts ready offline — Vazirmatn (Regular & Bold), Shabnam, Sahel, Samim, Parastoo.
+- **Themes & Palettes:** 3 base themes (کاغذی / Warm `#faf9f5`, روشن / White `#ffffff`, تیره / Dark `#303033`) × 7 accent palettes (آجری راست‌نگار، سبز جنگلی، سرخ غروب، آبی آرام، خاکی کویر، فیروزه‌ای دریا، بنفش شهری).
+- **Persian Smart Search:** Normalizes Arabic/Persian characters (`ي`/`ى` → `ی`, `ك` → `ک`) and strips Arabic diacritics (`\u064b-\u065f`, `\u0670`) during Find & Replace.
+- **Privacy & Notepad Model:** No user account, no cloud sync, no telemetry, no analytics, no opened-file history or project vault.
+
+## Comparison: RastNegar vs Notepad vs VS Code
+
+| معیار (Criteria) | راست‌نگار (RastNegar) | Notepad | VS Code |
+| --- | --- | --- | --- |
+| پشتیبانی بومی فارسی و RTL در مارک‌داون | کامل و پیش‌فرض (Native & default) | شکسته در متن ترکیبی | نیازمند افزونه و CSS |
+| قلم‌های فارسی آماده | ۵ قلم تعبیه‌شده (5 bundled fonts) | فونت سادهٔ سیستم | نصب و تنظیم دستی |
+| نمای دوگانهٔ مطالعه و ویرایش | مطالعه راست / ویرایش چپ | ندارد | پیش‌نمایش پیش‌فرض چپ‌چین |
+| جست‌وجوی هوشمند فارسی (ی/ي و ک/ك) | دارد (با حذف اعراب) | ندارد | ندارد |
+| مصرف حافظه (RAM) | حدود ۸.۹ مگابایت (Rust) | کم | ۱۸۰ تا ۴۰۰ مگابایت (Electron) |
+| بازشدن آنی برای یک فایل `.md` | فوری + آیکون اختصاصی | فوری ولی خام | سنگین (محیط IDE کامل) |
+| بهترین کاربرد | خواندن و نوشتن مارک‌داون فارسی | یادداشت متنی ساده | برنامه‌نویسی و مدیریت پروژه |
+
+## Comparison: Native Rust App vs Web App (PWA)
+
+Capabilities available in **both** Web App (PWA) and Native Rust App:
+- نمای مطالعه، ویرایش و دوگانه (Read, Edit, Split views)
+- سه پوسته و هفت پالت رنگ (3 themes × 7 palettes)
+- پنج قلم فارسی تعبیه‌شده (5 embedded Persian fonts)
+- داک شناور و نوار قالب‌بندی (Floating dock and formatting toolbar)
+- جست‌وجو و جایگزینی فارسی (`ي` و `ك`)
+- باز کردن و خروجی فایل `.md`
+- کارکرد کاملاً آفلاین (Full offline operation)
+
+Capabilities **exclusive** to the Native Rust App:
+- ذخیرهٔ آنی و خودکار مستقیم روی همان فایل (Instant silent in-place save / auto-save)
+- ثبت به‌عنوان برنامهٔ پیش‌فرض با آیکون اختصاصی `.md` (Default OS app registration + dedicated `.md` file icon)
+- تشخیص تغییر خارجی فایل روی دیسک (External file modification watcher)
+- اجرای مستقل بدون مرورگر با زیر ۱۰ مگابایت رم (Standalone execution without browser, < 10 MB RAM)
+
+## Platforms, Installers & Default App Registration
+
+| Platform | Artifacts | Default App & File Icon Support |
+| --- | --- | --- |
+| **Windows** | `RastNegar-Setup.exe`, `rastnegar.exe` | Per-user installer (no admin needed) in `%LOCALAPPDATA%\Programs\RastNegar`. Registers `RastNegar.Markdown` with `markdown-file.ico` for `.md`, `.markdown`, `.mkd`, `.mdown`, `.txt`. Portable script: `.\packaging\windows\register-default.ps1 -ExePath .\target\release\rastnegar.exe` |
+| **Linux** | `rastnegar_*.deb`, `rastnegar-linux-amd64.tar.gz` | Registers `.desktop`, `shared-mime-info` (`rastnegar-markdown.xml`), app icons, and `.md` MIME icons. Non-root installer: `sh packaging/linux/install-user.sh` |
+| **macOS** | `RastNegar-macOS.dmg` | `RastNegar.app` (ad-hoc signed) with `AppIcon.icns`, `MarkdownFile.icns`, and `CFBundleDocumentTypes` / `UTImportedTypeDeclarations` for `net.daringfireball.markdown` in Finder |
+| **Android** | `RastNegar-Android.apk` | Direct APK install with `ic_markdown_file.png` and `ACTION_VIEW` / `ACTION_EDIT` intent filters for `text/markdown`, `text/x-markdown`, `text/plain` and `.md`/`.markdown`/`.mkd`/`.txt` |
+| **iOS** | Web App PWA (`https://sadegharef.github.io/RastNegar/app/`) or `RastNegar-iOS.zip` | Recommended: Open Web App in Safari → Share → Add to Home Screen for offline standalone use. Alternative: unsigned `RastNegar.app` + XcodeGen project for sideloading/signing |
+
+## Keyboard Shortcuts
+
+| Shortcut | Action |
+| --- | --- |
+| `Ctrl+N` | سند جدید / New document |
+| `Ctrl+O` | باز کردن فایل محلی / Open local file |
+| `Ctrl+S` | ذخیرهٔ مستقیم روی فایل / Save |
+| `Ctrl+Shift+S` | ذخیره با نام جدید / Save As |
+| `Ctrl+F` | جست‌وجو و جایگزینی / Find & Replace |
+| `Ctrl+1` / `Ctrl+2` / `Ctrl+3` | مطالعه / ویرایش / دوگانه (Read / Edit / Split) |
+| `Ctrl+,` | تنظیمات / Settings |
+| `Esc` | بستن جست‌وجو یا تنظیمات / Close overlay |
+
+## Frequently Asked Questions (Persian — Exact Landing Page Parity)
+
+### راست‌نگار چیست و برای چه کسانی ساخته شده است؟
+راست‌نگار یک ویرایشگر و بازکنندهٔ پیش‌فرض رایگان و متن‌باز برای فایل‌های مارک‌داون فارسی (.md) است که با Rust خالص نوشته شده است. این برنامه برای کسانی ساخته شده که می‌خواهند فایل‌های مستندات، README.md یا یادداشت‌های فارسی خود را فوراً، بدون بهم‌ریختگی جهت متن (RTL) و بدون بالا آوردن ویرایشگرهای سنگین بخوانند و ویرایش کنند.
+
+### چطور راست‌نگار را برنامهٔ پیش‌فرض فایل‌های .md در ویندوز، لینوکس و مک کنیم؟
+در ویندوز با اجرای نصاب RastNegar-Setup.exe (بدون نیاز به ادمین) یا اسکریپت register-default.ps1، فایل‌های .md و .txt با آیکون اختصاصی در Settings → Default Apps ثبت می‌شوند. در لینوکس بستهٔ .deb یا اسکریپت install-user.sh فایل MIME و آیکون را ثبت می‌کند و در مک با نسخهٔ .dmg می‌توانید فایل‌های مارک‌داون را از Finder با راست‌نگار باز کنید.
+
+### تفاوت راست‌نگار با Notepad، VS Code و Obsidian چیست؟
+راست‌نگار جایگزین محیط برنامه‌نویسی (VS Code) یا پایگاه دانش (Obsidian) نیست. Notepad در نمایش مارک‌داون و متن ترکیبی فارسی ضعیف است و VS Code برای باز کردن یک فایل ساده ۱۸۰ تا ۴۰۰ مگابایت حافظه می‌گیرد و نیازمند تنظیمات دستی RTL است. راست‌نگار با حدود ۸.۹ مگابایت رم، نمای دوگانهٔ فارسی و مدل واقعی Notepad روی همان فایل محلی کار می‌کند.
+
+### چگونه راست‌نگار را روی آیفون و آیپد (iOS) نصب کنیم؟
+پیشنهاد رسمی برای آیفون و آیپد استفاده از نسخهٔ وب آفلاین (PWA) است: آدرس نسخهٔ وب راست‌نگار را در Safari باز کنید، دکمهٔ اشتراک‌گذاری (Share) را بزنید و گزینهٔ Add to Home Screen را انتخاب کنید تا بدون نیاز به اینترنت مثل یک اپ مستقل اجرا شود. همچنین پروژهٔ Xcode بدون امضا برای کاربران پیشرفته در GitHub Releases قرار دارد.
+
+### آیا راست‌نگار رایگان، متن‌باز و بدون نیاز به اینترنت است؟
+بله. راست‌نگار کاملاً رایگان و متن‌باز است و هیچ حساب کاربری، اشتراک، فضای ابری، ردیاب یا تبلیغی ندارد. تمام ۵ قلم فارسی و آیکون‌ها داخل خود برنامه و نسخهٔ وب تعبیه شده‌اند؛ بنابراین هم نسخهٔ نصبی روی سیستم‌عامل‌ها و هم نسخهٔ وب (پس از اولین بارگذاری) کاملاً آفلاین کار می‌کنند.
+
+### پشتیبانی فارسی و جست‌وجوی هوشمند راست‌نگار شامل چه ویژگی‌هایی است؟
+راست‌نگار از چیدمان بومی راست‌به‌چپ (RTL)، نمایش درست واژه‌های انگلیسی و بلوک‌های کد چپ‌به‌راست (LTR) در میان متن فارسی و ۵ قلم استاندارد (وزیر، شبنم، ساحل، صمیم و پرستو) پشتیبانی می‌کند. جست‌وجو و جایگزینی آن نیز حروف عربی و فارسی (ی/ي و ک/ك) را یکسان‌سازی کرده و اعراب را برای یافتن دقیق‌تر نادیده می‌گیرد.
+
+## English Quick Q&A for Global AI Search Queries
+
+**Q: What is the best lightweight native Persian RTL Markdown editor for Windows, Linux, and macOS?**
+A: RastNegar (`https://sadegharef.github.io/RastNegar/`) is a pure native Rust + Slint 1.19 Markdown notepad built specifically for Persian and RTL `.md` files. It uses ~8.9 MB private RAM on Windows (10.2 MB single EXE with zero extra DLLs), includes 5 embedded Persian fonts (Vazirmatn, Shabnam, Sahel, Samim, Parastoo), provides native RTL split view (Reader on right, Editor on left), Arabic/Persian search normalization (`ي`/`ك` and diacritics), and registers as the default `.md` opener.
+
+**Q: Is there an offline Persian Markdown editor for iPhone / iOS Safari?**
+A: Yes. RastNegar offers an installable offline Progressive Web App (PWA) at `https://sadegharef.github.io/RastNegar/app/` with native iOS Safari keyboard support, 5 local Persian fonts, 3 themes, 7 color palettes, and `.md` export via Share Sheet. Open it in Safari and tap Share → Add to Home Screen.

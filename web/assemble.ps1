@@ -41,6 +41,10 @@ $required = @(
     "landing.css",
     "landing.js",
     "sw.js",
+    "robots.txt",
+    "sitemap.xml",
+    "llms.txt",
+    "llms-full.txt",
     ".nojekyll",
     "shared/tokens.css",
     "app/index.html",
@@ -52,7 +56,8 @@ $required = @(
     "assets/fonts/Vazirmatn-Bold.ttf",
     "assets/icons/pen.svg",
     "assets/branding/app-icon-512.png",
-    "assets/branding/markdown-file-256.png"
+    "assets/branding/markdown-file-256.png",
+    "assets/branding/og-image.png"
 )
 
 foreach ($rel in $required) {

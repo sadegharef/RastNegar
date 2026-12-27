@@ -41,6 +41,10 @@ for rel in \
   landing.css \
   landing.js \
   sw.js \
+  robots.txt \
+  sitemap.xml \
+  llms.txt \
+  llms-full.txt \
   .nojekyll \
   shared/tokens.css \
   app/index.html \
@@ -52,7 +56,8 @@ for rel in \
   assets/fonts/Vazirmatn-Bold.ttf \
   assets/icons/pen.svg \
   assets/branding/app-icon-512.png \
-  assets/branding/markdown-file-256.png
+  assets/branding/markdown-file-256.png \
+  assets/branding/og-image.png
 do
   if [ ! -f "$SITE_DIR/$rel" ]; then
     echo "Error: assembled site is missing required file: $rel" >&2

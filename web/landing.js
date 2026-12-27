@@ -114,7 +114,7 @@ function setShowcaseMode(mode) {
 function renderHeroPreview() {
   const parsed = parseAndRenderMarkdown(heroEditor.value);
   const titleHtml = parsed.title
-    ? `<h2 class="hp-title">${escapeTitle(parsed.title)}</h2>`
+    ? `<p class="hp-title">${escapeTitle(parsed.title)}</p>`
     : "";
   heroPreviewPaper.innerHTML = parsed.isEmpty
     ? '<p class="md-p">شروع به نوشتن کنید…</p>'
