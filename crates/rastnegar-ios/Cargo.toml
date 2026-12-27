@@ -1,0 +1,21 @@
+[workspace]
+
+[package]
+name = "rastnegar-ios"
+version = "3.0.0"
+edition = "2021"
+description = "Pure Native Rust iOS static library entry point for RastNegar"
+
+[lib]
+name = "rastnegar_ios"
+crate-type = ["staticlib"]
+
+[dependencies]
+rastnegar-app = { path = "../rastnegar-app", default-features = false }
+slint = { version = "1.19", default-features = false, features = ["std", "backend-winit", "renderer-software", "compat-1-2"] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"

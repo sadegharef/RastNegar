@@ -1,0 +1,14 @@
+[package]
+name = "rastnegar-core"
+version = "3.0.0"
+edition = "2021"
+description = "Pure Rust Markdown block parser, Persian editor utilities, local document I/O, and zero-history prefs for RastNegar"
+
+[dependencies]
+pulldown-cmark = { version = "0.12", default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+
+[dev-dependencies]
+tempfile = "3"

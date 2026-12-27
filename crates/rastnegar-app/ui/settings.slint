@@ -1,0 +1,208 @@
+// RastNegar Settings Modal — Theme, 7 Palettes, 5 Bundled Persian Fonts, Live Preview
+
+import { Theme } from "theme.slint";
+import { IconButton, SoftButton, PaletteSwatch, TooltipState } from "components.slint";
+
+export component SettingsModal inherits Rectangle {
+    in property <string> read-font: "Vazirmatn";
+    in property <int> font-size-px: 17;
+    in property <string> default-mode: "split";
+    in property <bool> auto-save: true;
+
+    callback close-requested;
+    callback set-theme(string);
+    callback set-palette(string);
+    callback set-font(string);
+    callback set-font-size(int);
+    callback set-default-mode(string);
+    callback set-auto-save(bool);
+
+    background: #17221b58;
+
+    TouchArea {
+        clicked => {
+            TooltipState.clear();
+            root.close-requested();
+        }
+    }
+
+    property <length> card-w: Math.min(420px, root.width - 28px);
+    property <length> card-h: Math.min(526px, root.height - 28px);
+
+    // Subtle elevation rim (clean on software renderer)
+    Rectangle {
+        width: root.card-w - 4px;
+        height: root.card-h;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2 + 4px;
+        border-radius: 17px;
+        background: Theme.c-rim-shadow;
+    }
+
+    Rectangle {
+        width: root.card-w;
+        height: root.card-h;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        border-radius: 16px;
+        background: Theme.c-surface;
+        border-width: 1px;
+        border-color: Theme.c-dock-border;
+        drop-shadow-blur: 42px;
+        drop-shadow-offset-y: 12px;
+        drop-shadow-color: #17221b38;
+        clip: true;
+
+        TouchArea {}
+
+        settings-scroll := Flickable {
+            width: parent.width;
+            height: parent.height;
+            interactive: true;
+            content-width: self.width;
+            content-height: Math.max(self.height, modal-body.preferred-height);
+
+            modal-body := VerticalLayout {
+                width: settings-scroll.width;
+                padding: 22px;
+                spacing: 14px;
+
+                // Modal header
+                HorizontalLayout {
+                    IconButton {
+                        icon: @image-url("../../../assets/icons/close.svg");
+                        width: 30px;
+                        height: 30px;
+                        icon-size: 16px;
+                        tooltip: "بستن تنظیمات (Esc)";
+                        tooltip-above: false;
+                        clicked => { root.close-requested(); }
+                    }
+                    Rectangle { horizontal-stretch: 1; }
+                    Text {
+                        text: "تنظیمات نمایش";
+                        font-size: 17px;
+                        font-weight: 700;
+                        color: Theme.c-ink;
+                        vertical-alignment: center;
+                    }
+                }
+
+                // Theme (کاغذی / روشن / تیره)
+                VerticalLayout {
+                    spacing: 6px;
+                    Text { text: "رنگ صفحه"; font-size: 12px; color: Theme.c-dim; horizontal-alignment: right; }
+                    HorizontalLayout {
+                        spacing: 6px;
+                        SoftButton { horizontal-stretch: 1; label: "تیره"; active: Theme.theme-name == "dark"; clicked => { root.set-theme("dark"); } }
+                        SoftButton { horizontal-stretch: 1; label: "روشن"; active: Theme.theme-name == "white"; clicked => { root.set-theme("white"); } }
+                        SoftButton { horizontal-stretch: 1; label: "کاغذی"; active: Theme.theme-name == "warm"; clicked => { root.set-theme("warm"); } }
+                    }
+                }
+
+                // 7 Original Program Accent Palettes
+                VerticalLayout {
+                    spacing: 6px;
+                    Text { text: "رنگ برنامه"; font-size: 12px; color: Theme.c-dim; horizontal-alignment: right; }
+                    HorizontalLayout {
+                        spacing: 8px;
+                        alignment: end;
+                        PaletteSwatch { swatch-color: #695681; selected: Theme.palette-name == "city"; tooltip: "بنفش شهری"; clicked => { root.set-palette("city"); } }
+                        PaletteSwatch { swatch-color: #286f77; selected: Theme.palette-name == "sea"; tooltip: "فیروزه‌ای دریا"; clicked => { root.set-palette("sea"); } }
+                        PaletteSwatch { swatch-color: #8b602d; selected: Theme.palette-name == "dunes"; tooltip: "خاکی کویر"; clicked => { root.set-palette("dunes"); } }
+                        PaletteSwatch { swatch-color: #416780; selected: Theme.palette-name == "blue"; tooltip: "آبی آرام"; clicked => { root.set-palette("blue"); } }
+                        PaletteSwatch { swatch-color: #a34f46; selected: Theme.palette-name == "sunset"; tooltip: "سرخ غروب"; clicked => { root.set-palette("sunset"); } }
+                        PaletteSwatch { swatch-color: #4c7059; selected: Theme.palette-name == "forest"; tooltip: "سبز جنگلی"; clicked => { root.set-palette("forest"); } }
+                        PaletteSwatch { swatch-color: #a75539; selected: Theme.palette-name == "default"; tooltip: "آجری راست‌نگار"; clicked => { root.set-palette("default"); } }
+                    }
+                }
+
+                // 5 Bundled Persian Fonts
+                VerticalLayout {
+                    spacing: 6px;
+                    Text { text: "قلم نوشته"; font-size: 12px; color: Theme.c-dim; horizontal-alignment: right; }
+                    HorizontalLayout {
+                        spacing: 5px;
+                        SoftButton { horizontal-stretch: 1; h-pad: 6px; label: "پرستو"; active: root.read-font == "Parastoo"; clicked => { root.set-font("Parastoo"); } }
+                        SoftButton { horizontal-stretch: 1; h-pad: 6px; label: "صمیم"; active: root.read-font == "Samim"; clicked => { root.set-font("Samim"); } }
+                        SoftButton { horizontal-stretch: 1; h-pad: 6px; label: "ساحل"; active: root.read-font == "Sahel"; clicked => { root.set-font("Sahel"); } }
+                        SoftButton { horizontal-stretch: 1; h-pad: 6px; label: "شبنم"; active: root.read-font == "Shabnam"; clicked => { root.set-font("Shabnam"); } }
+                        SoftButton { horizontal-stretch: 1; h-pad: 6px; label: "وزیر"; active: root.read-font == "Vazirmatn"; clicked => { root.set-font("Vazirmatn"); } }
+                    }
+                }
+
+                // Font size stepper
+                HorizontalLayout {
+                    spacing: 8px;
+                    SoftButton {
+                        label: "+";
+                        width: 36px;
+                        clicked => { root.set-font-size(root.font-size-px + 1); }
+                    }
+                    Text {
+                        text: root.font-size-px + " px";
+                        font-size: 12px;
+                        color: Theme.c-ink;
+                        vertical-alignment: center;
+                        horizontal-alignment: center;
+                        min-width: 50px;
+                    }
+                    SoftButton {
+                        label: "−";
+                        width: 36px;
+                        clicked => { root.set-font-size(root.font-size-px - 1); }
+                    }
+                    Rectangle { horizontal-stretch: 1; }
+                    Text { text: "اندازهٔ قلم"; font-size: 13px; color: Theme.c-ink; vertical-alignment: center; }
+                }
+
+                // Live Persian Typography Preview Card
+                Rectangle {
+                    background: Theme.c-rail;
+                    border-radius: 9px;
+                    border-width: 1px;
+                    border-color: Theme.c-line;
+                    VerticalLayout {
+                        padding: 12px;
+                        Text {
+                            text: "چشم‌ها را باید شست، جور دیگر باید دید.\nیک صفحه، ۱۲۳ واژه و کمی آرامش.";
+                            font-family: root.read-font;
+                            font-size: root.font-size-px * 1px;
+                            color: Theme.c-ink;
+                            wrap: word-wrap;
+                            horizontal-alignment: right;
+                        }
+                    }
+                }
+
+                // Default view mode
+                VerticalLayout {
+                    spacing: 6px;
+                    Text { text: "نمای پیش‌فرض هنگام باز کردن"; font-size: 12px; color: Theme.c-dim; horizontal-alignment: right; }
+                    HorizontalLayout {
+                        spacing: 6px;
+                        SoftButton { horizontal-stretch: 1; label: "دوگانه"; active: root.default-mode == "split"; clicked => { root.set-default-mode("split"); } }
+                        SoftButton { horizontal-stretch: 1; label: "ویرایش"; active: root.default-mode == "edit"; clicked => { root.set-default-mode("edit"); } }
+                        SoftButton { horizontal-stretch: 1; label: "مطالعه"; active: root.default-mode == "read"; clicked => { root.set-default-mode("read"); } }
+                    }
+                }
+
+                // Auto-save toggle
+                HorizontalLayout {
+                    SoftButton {
+                        label: root.auto-save ? "روشن" : "خاموش";
+                        active: root.auto-save;
+                        clicked => { root.set-auto-save(!root.auto-save); }
+                    }
+                    Rectangle { horizontal-stretch: 1; }
+                    Text {
+                        text: "ذخیرهٔ خودکار روی فایل";
+                        font-size: 13px;
+                        color: Theme.c-ink;
+                        vertical-alignment: center;
+                    }
+                }
+            }
+        }
+    }
+}

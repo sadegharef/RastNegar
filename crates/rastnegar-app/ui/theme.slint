@@ -1,0 +1,77 @@
+// RastNegar design tokens — 3 themes (warm / white / dark) x 7 accent palettes
+
+export global Theme {
+    in-out property <string> theme-name: "warm";       // "warm" | "white" | "dark"
+    in-out property <string> palette-name: "default";  // "default" | "forest" | "sunset" | "blue" | "dunes" | "sea" | "city"
+
+    out property <bool> is-dark: root.theme-name == "dark";
+
+    // Base surfaces & typography
+    out property <color> c-bg: root.is-dark ? #303033 : root.theme-name == "white" ? #ffffff : #faf9f5;
+    out property <color> c-surface: root.is-dark ? #353538 : root.theme-name == "white" ? #ffffff : #fffefa;
+    out property <color> c-rail: root.is-dark ? #2a2a2d : root.theme-name == "white" ? #f4f5f3 : #f1f0e9;
+    out property <color> c-ink: root.is-dark ? #d9d5cf : root.theme-name == "white" ? #222624 : #303c34;
+    out property <color> c-dim: root.is-dark ? #b3aea8 : root.theme-name == "white" ? #606864 : #697168;
+    out property <color> c-line: root.is-dark ? #4a494d : root.theme-name == "white" ? #e2e4df : #dedfd5;
+    out property <color> c-dock-border: root.is-dark ? #57565c : root.theme-name == "white" ? #d5d8d2 : #d4d4c8;
+    out property <color> c-green: root.is-dark ? #b9c8b3 : #54705b;
+    out property <color> c-quote: root.is-dark ? #393b39 : root.theme-name == "white" ? #f1f4ee : #eef1e8;
+    out property <color> c-danger: root.is-dark ? #e47c73 : #b43c32;
+
+    // 7 accent palettes (matching original RastNegar palette tokens)
+    out property <color> c-accent-light:
+        root.palette-name == "forest" ? #4c7059 :
+        root.palette-name == "sunset" ? #a34f46 :
+        root.palette-name == "blue"   ? #416780 :
+        root.palette-name == "dunes"  ? #8b602d :
+        root.palette-name == "sea"    ? #286f77 :
+        root.palette-name == "city"   ? #695681 : #a75539;
+
+    out property <color> c-accent-dark:
+        root.palette-name == "forest" ? #9fc6aa :
+        root.palette-name == "sunset" ? #eab1a3 :
+        root.palette-name == "blue"   ? #aac9df :
+        root.palette-name == "dunes"  ? #e0bf8e :
+        root.palette-name == "sea"    ? #91cdd0 :
+        root.palette-name == "city"   ? #c8b5df : #dda88b;
+
+    out property <color> c-accent: root.is-dark ? root.c-accent-dark : root.c-accent-light;
+    out property <color> c-mark-bg: root.c-accent-light;
+
+    out property <color> c-tint:
+        root.is-dark ?
+            (root.palette-name == "forest" ? #35423a :
+             root.palette-name == "sunset" ? #483635 :
+             root.palette-name == "blue"   ? #313d46 :
+             root.palette-name == "dunes"  ? #423a2f :
+             root.palette-name == "sea"    ? #2e4042 :
+             root.palette-name == "city"   ? #3d3846 : #433934) :
+            (root.palette-name == "forest" ? #e1ece4 :
+             root.palette-name == "sunset" ? #f2e1de :
+             root.palette-name == "blue"   ? #e0eaf0 :
+             root.palette-name == "dunes"  ? #efe5d5 :
+             root.palette-name == "sea"    ? #dcebec :
+             root.palette-name == "city"   ? #e8e3ee : #eee0d4);
+
+    out property <color> c-desk:
+        root.palette-name == "default" ? root.c-rail :
+        root.is-dark ?
+            (root.palette-name == "forest" ? #2d3330 :
+             root.palette-name == "sunset" ? #342d2d :
+             root.palette-name == "blue"   ? #2c3136 :
+             root.palette-name == "dunes"  ? #33302b :
+             root.palette-name == "sea"    ? #2a3334 : #312e35) :
+            (root.palette-name == "forest" ? #e7ece7 :
+             root.palette-name == "sunset" ? #f1e8e4 :
+             root.palette-name == "blue"   ? #e6ecef :
+             root.palette-name == "dunes"  ? #efe9de :
+             root.palette-name == "sea"    ? #e3edec : #ebe8ee);
+
+    // High-contrast tooltip & soft elevation tokens (sharp on both software and GPU renderers)
+    out property <color> c-tooltip-bg: root.is-dark ? #1c1c20 : #253029;
+    out property <color> c-tooltip-fg: root.is-dark ? #f4f1eb : #faf9f5;
+    out property <color> c-tooltip-border: root.is-dark ? #55545c : #3c4c42;
+    out property <color> c-rim-shadow: root.is-dark ? #00000048 : #2330261c;
+    out property <color> c-card-shadow: root.is-dark ? #00000038 : #26302714;
+    out property <color> c-dock-shadow: root.is-dark ? #00000055 : #23302626;
+}

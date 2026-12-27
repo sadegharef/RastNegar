@@ -1,0 +1,338 @@
+// Reusable RastNegar UI primitives & window-level clamped hover tooltip system
+
+import { Theme } from "theme.slint";
+
+export global TooltipState {
+    in-out property <bool> visible: false;
+    in-out property <string> text: "";
+    in-out property <length> anchor-x: 0px;
+    in-out property <length> anchor-y: 0px;
+    in-out property <length> anchor-w: 0px;
+    in-out property <length> anchor-h: 0px;
+    in-out property <bool> prefer-above: true;
+
+    public function show(tip: string, ax: length, ay: length, aw: length, ah: length, above: bool) {
+        if (tip != "") {
+            self.text = tip;
+            self.anchor-x = ax;
+            self.anchor-y = ay;
+            self.anchor-w = aw;
+            self.anchor-h = ah;
+            self.prefer-above = above;
+            self.visible = true;
+        }
+    }
+
+    public function hide(tip: string) {
+        if (self.text == tip) {
+            self.visible = false;
+        }
+    }
+
+    public function clear() {
+        self.visible = false;
+    }
+}
+
+export component TooltipOverlay inherits Rectangle {
+    in property <length> window-width;
+    in property <length> window-height;
+
+    visible: TooltipState.visible && TooltipState.text != "";
+    width: tip-layout.preferred-width;
+    height: 28px;
+    border-radius: 8px;
+    background: Theme.c-tooltip-bg;
+    border-width: 1px;
+    border-color: Theme.c-tooltip-border;
+    drop-shadow-blur: 14px;
+    drop-shadow-offset-y: 4px;
+    drop-shadow-color: Theme.c-dock-shadow;
+
+    property <length> raw-x: TooltipState.anchor-x + (TooltipState.anchor-w - self.width) / 2;
+    property <length> above-y: TooltipState.anchor-y - self.height - 8px;
+    property <length> below-y: TooltipState.anchor-y + TooltipState.anchor-h + 8px;
+    property <bool> fits-above: self.above-y >= 8px;
+    property <bool> fits-below: self.below-y + self.height <= root.window-height - 8px;
+    property <length> chosen-y: TooltipState.prefer-above
+        ? (self.fits-above ? self.above-y : self.below-y)
+        : (self.fits-below ? self.below-y : self.above-y);
+
+    x: Math.clamp(self.raw-x, 10px, Math.max(10px, root.window-width - self.width - 10px));
+    y: Math.clamp(self.chosen-y, 8px, Math.max(8px, root.window-height - self.height - 8px));
+
+    tip-layout := HorizontalLayout {
+        padding-left: 11px;
+        padding-right: 11px;
+        alignment: center;
+
+        Text {
+            text: TooltipState.text;
+            font-size: 11px;
+            font-weight: 400;
+            color: Theme.c-tooltip-fg;
+            vertical-alignment: center;
+        }
+    }
+}
+
+export component IconButton inherits Rectangle {
+    in property <image> icon;
+    in property <color> fg: Theme.c-dim;
+    in property <color> fg-active: Theme.c-accent;
+    in property <color> bg-hover: Theme.c-line;
+    in property <color> bg-active: Theme.c-tint;
+    in property <bool> active: false;
+    in property <bool> show-badge: false;
+    in property <color> badge-color: Theme.c-accent;
+    in property <length> icon-size: 18px;
+    in property <string> tooltip: "";
+    in property <bool> tooltip-above: true;
+    out property <bool> hovered: ta.has-hover;
+    callback clicked;
+
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    background: root.active ? root.bg-active :
+                ta.pressed ? root.bg-hover :
+                ta.has-hover ? root.bg-hover : transparent;
+    animate background { duration: 120ms; }
+
+    Image {
+        source: root.icon;
+        width: root.icon-size;
+        height: root.icon-size;
+        colorize: root.active ? root.fg-active : ta.has-hover ? root.fg-active : root.fg;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+    }
+
+    if root.show-badge : Rectangle {
+        width: 7px;
+        height: 7px;
+        border-radius: 4px;
+        background: root.badge-color;
+        x: parent.width - self.width - 5px;
+        y: 5px;
+    }
+
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        changed has-hover => {
+            if (self.has-hover && root.tooltip != "") {
+                TooltipState.show(
+                    root.tooltip,
+                    root.absolute-position.x,
+                    root.absolute-position.y,
+                    root.width,
+                    root.height,
+                    root.tooltip-above
+                );
+            } else {
+                TooltipState.hide(root.tooltip);
+            }
+        }
+        clicked => {
+            TooltipState.clear();
+            root.clicked();
+        }
+    }
+}
+
+export component ModeTab inherits Rectangle {
+    in property <string> label;
+    in property <image> icon;
+    in property <bool> active: false;
+    in property <string> tooltip: "";
+    callback clicked;
+
+    height: 30px;
+    border-radius: 8px;
+    border-width: root.active ? 1px : 0px;
+    border-color: Theme.c-line;
+    background: root.active ? Theme.c-surface : ta.has-hover ? Theme.c-line : transparent;
+    drop-shadow-blur: root.active ? 6px : 0px;
+    drop-shadow-offset-y: root.active ? 1px : 0px;
+    drop-shadow-color: #2335281f;
+    animate background { duration: 140ms; }
+
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 12px;
+        spacing: 6px;
+        alignment: center;
+
+        Text {
+            text: root.label;
+            font-size: 12px;
+            font-weight: root.active ? 700 : 400;
+            color: root.active ? Theme.c-ink : Theme.c-dim;
+            vertical-alignment: center;
+        }
+        Image {
+            source: root.icon;
+            width: 14px;
+            height: 14px;
+            colorize: root.active ? Theme.c-accent : Theme.c-dim;
+            y: (parent.height - self.height) / 2;
+        }
+    }
+
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        changed has-hover => {
+            if (self.has-hover && root.tooltip != "") {
+                TooltipState.show(
+                    root.tooltip,
+                    root.absolute-position.x,
+                    root.absolute-position.y,
+                    root.width,
+                    root.height,
+                    false
+                );
+            } else {
+                TooltipState.hide(root.tooltip);
+            }
+        }
+        clicked => {
+            TooltipState.clear();
+            root.clicked();
+        }
+    }
+}
+
+export component SoftButton inherits Rectangle {
+    in property <string> label;
+    in property <bool> active: false;
+    in property <bool> primary: false;
+    in property <color> bg-normal: Theme.c-bg;
+    in property <length> font-sz: 12px;
+    in property <length> h-pad: 10px;
+    callback clicked;
+
+    height: 30px;
+    border-radius: 7px;
+    border-width: root.primary ? 0px : 1px;
+    border-color: root.active ? Theme.c-accent : Theme.c-line;
+    background: root.primary ? Theme.c-accent-light :
+                root.active ? Theme.c-tint :
+                ta.pressed ? Theme.c-line :
+                ta.has-hover ? Theme.c-line : root.bg-normal;
+    animate background { duration: 120ms; }
+
+    HorizontalLayout {
+        padding-left: root.h-pad;
+        padding-right: root.h-pad;
+        alignment: center;
+
+        Text {
+            text: root.label;
+            font-size: root.font-sz;
+            font-weight: root.active || root.primary ? 700 : 400;
+            color: root.primary ? #ffffff : root.active ? Theme.c-accent : Theme.c-ink;
+            vertical-alignment: center;
+        }
+    }
+
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => {
+            TooltipState.clear();
+            root.clicked();
+        }
+    }
+}
+
+export component FormatChip inherits Rectangle {
+    in property <string> label;
+    in property <bool> bold-text: false;
+    in property <bool> muted: false;
+    in property <string> tooltip: "";
+    callback clicked;
+
+    height: 26px;
+    border-radius: 6px;
+    background: ta.pressed ? Theme.c-line : ta.has-hover ? Theme.c-line : transparent;
+    animate background { duration: 100ms; }
+
+    HorizontalLayout {
+        padding-left: 9px;
+        padding-right: 9px;
+        alignment: center;
+        Text {
+            text: root.label;
+            font-size: 12px;
+            font-weight: root.bold-text ? 700 : 400;
+            color: root.muted ? Theme.c-dim : Theme.c-ink;
+            vertical-alignment: center;
+        }
+    }
+
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        changed has-hover => {
+            if (self.has-hover && root.tooltip != "") {
+                TooltipState.show(
+                    root.tooltip,
+                    root.absolute-position.x,
+                    root.absolute-position.y,
+                    root.width,
+                    root.height,
+                    false
+                );
+            } else {
+                TooltipState.hide(root.tooltip);
+            }
+        }
+        clicked => {
+            TooltipState.clear();
+            root.clicked();
+        }
+    }
+}
+
+export component PaletteSwatch inherits Rectangle {
+    in property <color> swatch-color;
+    in property <bool> selected: false;
+    in property <string> tooltip: "";
+    callback clicked;
+
+    width: 30px;
+    height: 30px;
+    border-radius: 15px;
+    border-width: root.selected ? 2px : 0px;
+    border-color: Theme.c-ink;
+    background: transparent;
+
+    Rectangle {
+        width: 22px;
+        height: 22px;
+        border-radius: 11px;
+        background: root.swatch-color;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+    }
+
+    TouchArea {
+        mouse-cursor: pointer;
+        changed has-hover => {
+            if (self.has-hover && root.tooltip != "") {
+                TooltipState.show(
+                    root.tooltip,
+                    root.absolute-position.x,
+                    root.absolute-position.y,
+                    root.width,
+                    root.height,
+                    true
+                );
+            } else {
+                TooltipState.hide(root.tooltip);
+            }
+        }
+        clicked => {
+            TooltipState.clear();
+            root.clicked();
+        }
+    }
+}

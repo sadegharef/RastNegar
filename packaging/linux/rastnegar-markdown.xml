@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="text/markdown">
+    <comment>Markdown document</comment>
+    <comment xml:lang="fa">سند مارک‌داون</comment>
+    <sub-class-of type="text/plain"/>
+    <alias type="text/x-markdown"/>
+    <icon name="rastnegar-markdown"/>
+    <generic-icon name="rastnegar-markdown"/>
+    <glob pattern="*.md"/>
+    <glob pattern="*.markdown"/>
+    <glob pattern="*.mkd"/>
+    <glob pattern="*.mdown"/>
+  </mime-type>
+</mime-info>

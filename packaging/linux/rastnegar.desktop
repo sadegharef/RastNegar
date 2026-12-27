@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Name=راست‌نگار
+Name[en]=RastNegar
+GenericName=Markdown Editor
+GenericName[fa]=ویرایشگر مارک‌داون
+Comment=Fast pure native Rust Markdown notepad with RTL Persian support
+Comment[fa]=دفترچهٔ سریع و بومی مارک‌داون با پشتیبانی کامل از راست‌به‌چپ
+Exec=rastnegar %F
+Icon=rastnegar
+Terminal=false
+Categories=Utility;TextEditor;
+MimeType=text/markdown;text/x-markdown;text/plain;
+StartupWMClass=rastnegar
+StartupNotify=true
+Keywords=markdown;md;rtl;persian;farsi;editor;notepad;راست‌نگار;مارک‌داون;

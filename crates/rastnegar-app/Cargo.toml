@@ -1,0 +1,29 @@
+[package]
+name = "rastnegar-app"
+version = "3.0.0"
+edition = "2021"
+description = "Pure Native Rust cross-platform Markdown Notepad powered by Slint"
+
+[lib]
+name = "rastnegar_app"
+path = "src/lib.rs"
+crate-type = ["rlib"]
+
+[[bin]]
+name = "rastnegar"
+path = "src/main.rs"
+required-features = ["desktop"]
+
+[features]
+default = ["desktop"]
+desktop = ["slint/backend-winit", "dep:rfd", "dep:dirs"]
+android = ["slint/backend-android-activity-06"]
+
+[dependencies]
+rastnegar-core = { path = "../rastnegar-core" }
+slint = { version = "1.19", default-features = false, features = ["std", "renderer-software", "compat-1-2"] }
+rfd = { version = "0.18", optional = true }
+dirs = { version = "6", optional = true }
+
+[build-dependencies]
+slint-build = "1.19"

@@ -1,0 +1,1241 @@
+// RastNegar Main Window — Entry point compiled by build.rs
+
+import "../../../assets/fonts/Vazirmatn-Regular.ttf";
+import "../../../assets/fonts/Vazirmatn-Bold.ttf";
+import "../../../assets/fonts/Shabnam.ttf";
+import "../../../assets/fonts/Sahel.ttf";
+import "../../../assets/fonts/Samim.ttf";
+import "../../../assets/fonts/Parastoo.ttf";
+
+import { Theme } from "theme.slint";
+import {
+    TooltipState,
+    TooltipOverlay,
+    IconButton,
+    ModeTab,
+    SoftButton,
+    FormatChip
+} from "components.slint";
+import { FloatingDock } from "dock.slint";
+import { SettingsModal } from "settings.slint";
+
+export struct MdBlock {
+    kind: string,
+    text: string,
+    styled: styled-text,
+    meta: string,
+    cells: [string],
+}
+
+export component MainWindow inherits Window {
+    title: root.window-title;
+    icon: @image-url("../../../assets/branding/app-icon-512.png");
+    default-font-family: "Vazirmatn";
+    preferred-width: 1180px;
+    preferred-height: 780px;
+    min-width: 360px;
+    min-height: 480px;
+    background: Theme.c-desk;
+
+    // State synced with Rust
+    in-out property <string> window-title: "بدون نام.md — راست‌نگار";
+    in-out property <string> file-name: "بدون نام.md";
+    in-out property <string> paper-title: "";
+    in-out property <string> editor-text: "";
+    in-out property <string> view-mode: "split"; // "read" | "edit" | "split"
+    in-out property <string> theme-name <=> Theme.theme-name;
+    in-out property <string> palette-name <=> Theme.palette-name;
+    in-out property <string> read-font: "Vazirmatn";
+    in-out property <string> default-mode: "split";
+    in-out property <int> font-size-px: 17;
+    in-out property <bool> wide-reading: false;
+    in-out property <bool> auto-save: true;
+    in-out property <bool> rtl-align: true;
+    in-out property <bool> dock-pinned: true;
+    in-out property <bool> is-dirty: false;
+    in-out property <string> save-status: "سند جدید";
+    in-out property <string> save-status-kind: "idle"; // "idle" | "dirty" | "saved" | "error"
+    in-out property <string> stats-words: "۰ واژه";
+    in-out property <string> stats-lines: "۱ خط";
+    in-out property <string> stats-reading: "۱ دقیقه مطالعه";
+    in-out property <string> encoding-label: "UTF-8 · LF";
+    in-out property <string> banner-text: "";
+    in-out property <bool> banner-is-error: false;
+    in-out property <bool> find-open: false;
+    in-out property <string> find-query: "";
+    in-out property <string> replace-query: "";
+    in-out property <string> find-count: "";
+    in-out property <bool> settings-open: false;
+    in-out property <[MdBlock]> blocks: [];
+
+    // Responsive breakpoint
+    property <bool> compact: root.width < 820px;
+
+    // Callbacks into Rust
+    callback new-doc;
+    callback open-doc;
+    callback save-doc;
+    callback save-as-doc;
+    callback reload-doc;
+    callback dismiss-banner;
+    callback edited(string);
+    callback set-mode(string);
+    callback insert-snippet(string);
+    callback find-changed(string);
+    callback replace-all-clicked(string, string);
+    callback set-theme(string);
+    callback set-palette(string);
+    callback set-font(string);
+    callback set-font-size(int);
+    callback set-wide-reading(bool);
+    callback set-auto-save(bool);
+    callback set-rtl-align(bool);
+    callback set-dock-pinned(bool);
+    callback set-default-mode(string);
+    callback link-clicked(string);
+
+    shortcuts := FocusScope {
+        x: 0px;
+        y: 0px;
+        width: root.width;
+        height: root.height;
+        forward-focus: editor-input;
+
+        capture-key-pressed(event) => {
+            if (event.modifiers.control) {
+                if (event.text == "n" || event.text == "N") { TooltipState.clear(); root.new-doc(); return accept; }
+                if (event.text == "o" || event.text == "O") { TooltipState.clear(); root.open-doc(); return accept; }
+                if (event.text == "s" || event.text == "S") {
+                    TooltipState.clear();
+                    if (event.modifiers.shift) { root.save-as-doc(); } else { root.save-doc(); }
+                    return accept;
+                }
+                if (event.text == "f" || event.text == "F") { TooltipState.clear(); root.find-open = !root.find-open; return accept; }
+                if (event.text == "1") { TooltipState.clear(); root.set-mode("read"); return accept; }
+                if (event.text == "2") { TooltipState.clear(); root.set-mode("edit"); return accept; }
+                if (event.text == "3") { TooltipState.clear(); root.set-mode("split"); return accept; }
+                if (event.text == ",") { TooltipState.clear(); root.settings-open = !root.settings-open; return accept; }
+            }
+            if (event.text == Key.Escape) {
+                TooltipState.clear();
+                if (root.settings-open) { root.settings-open = false; return accept; }
+                if (root.find-open) { root.find-open = false; return accept; }
+            }
+            return reject;
+        }
+
+        VerticalLayout {
+            spacing: 0px;
+
+            // =========================================================
+            // 1. Ultra-Calm Minimal Header (Centered Mode Switcher)
+            // =========================================================
+            Rectangle {
+                height: root.compact ? 92px : 56px;
+                background: Theme.c-bg;
+
+                // --- Desktop Header: exact geometric centering for Mode Tabs ---
+                if !root.compact : Rectangle {
+                    width: parent.width;
+                    height: parent.height;
+
+                    // Left (RTL end): Live Save Status
+                    HorizontalLayout {
+                        x: 20px;
+                        y: (parent.height - self.height) / 2;
+                        height: 28px;
+                        spacing: 6px;
+                        alignment: start;
+
+                        Text {
+                            text: root.save-status;
+                            font-size: 11px;
+                            color: root.save-status-kind == "error" ? Theme.c-danger :
+                                   root.save-status-kind == "dirty" ? Theme.c-accent : Theme.c-dim;
+                            vertical-alignment: center;
+                        }
+                        Image {
+                            source: root.save-status-kind == "error" ? @image-url("../../../assets/icons/alert.svg") :
+                                    root.save-status-kind == "saved" ? @image-url("../../../assets/icons/check.svg") :
+                                    @image-url("../../../assets/icons/save.svg");
+                            width: 14px;
+                            height: 14px;
+                            colorize: root.save-status-kind == "error" ? Theme.c-danger :
+                                      root.save-status-kind == "dirty" ? Theme.c-accent :
+                                      root.save-status-kind == "saved" ? Theme.c-green : Theme.c-dim;
+                            y: (parent.height - self.height) / 2;
+                        }
+                    }
+
+                    // Exact Horizontal Center: Pill Segmented Mode Switcher
+                    Rectangle {
+                        height: 36px;
+                        width: mode-row-desktop.preferred-width;
+                        x: (parent.width - self.width) / 2;
+                        y: (parent.height - self.height) / 2;
+                        border-radius: 11px;
+                        background: Theme.c-rail;
+                        border-width: 1px;
+                        border-color: Theme.c-line;
+
+                        mode-row-desktop := HorizontalLayout {
+                            padding: 2px;
+                            spacing: 2px;
+
+                            ModeTab {
+                                label: "دوگانه";
+                                icon: @image-url("../../../assets/icons/split.svg");
+                                active: root.view-mode == "split";
+                                tooltip: "نمای دوگانه (Ctrl+3)";
+                                clicked => { root.set-mode("split"); }
+                            }
+                            ModeTab {
+                                label: "ویرایش";
+                                icon: @image-url("../../../assets/icons/pen.svg");
+                                active: root.view-mode == "edit";
+                                tooltip: "نمای ویرایش (Ctrl+2)";
+                                clicked => { root.set-mode("edit"); }
+                            }
+                            ModeTab {
+                                label: "مطالعه";
+                                icon: @image-url("../../../assets/icons/eye.svg");
+                                active: root.view-mode == "read";
+                                tooltip: "نمای مطالعه (Ctrl+1)";
+                                clicked => { root.set-mode("read"); }
+                            }
+                        }
+                    }
+
+                    // Right (RTL start): Brand mark + «راست‌نگار» + active filename/dirty dot
+                    HorizontalLayout {
+                        x: parent.width - self.width - 20px;
+                        y: (parent.height - self.height) / 2;
+                        height: 34px;
+                        spacing: 8px;
+                        alignment: end;
+
+                        if root.is-dirty : Rectangle {
+                            width: 7px;
+                            height: 7px;
+                            border-radius: 4px;
+                            background: Theme.c-accent;
+                            y: (parent.height - self.height) / 2;
+                        }
+                        Text {
+                            text: root.file-name;
+                            font-size: 12px;
+                            font-weight: 400;
+                            color: Theme.c-dim;
+                            vertical-alignment: center;
+                            max-width: Math.clamp((root.width - 300px) / 2 - 160px, 64px, 210px);
+                            overflow: elide;
+                        }
+                        Rectangle {
+                            width: 1px;
+                            height: 16px;
+                            y: (parent.height - self.height) / 2;
+                            background: Theme.c-line;
+                        }
+                        Text {
+                            text: "راست‌نگار";
+                            font-size: 19px;
+                            font-weight: 700;
+                            color: Theme.c-ink;
+                            vertical-alignment: center;
+                        }
+                        Rectangle {
+                            width: 32px;
+                            height: 32px;
+                            y: (parent.height - self.height) / 2;
+                            border-radius: 9px;
+                            background: Theme.c-mark-bg;
+                            Image {
+                                source: @image-url("../../../assets/icons/pen.svg");
+                                width: 18px;
+                                height: 18px;
+                                colorize: #fff8f0;
+                                x: (parent.width - self.width) / 2;
+                                y: (parent.height - self.height) / 2;
+                            }
+                        }
+                    }
+                }
+
+                // --- Compact Header (narrow windows) ---
+                if root.compact : VerticalLayout {
+                    padding-left: 12px;
+                    padding-right: 12px;
+                    padding-top: 6px;
+                    padding-bottom: 6px;
+                    spacing: 6px;
+                    alignment: center;
+
+                    HorizontalLayout {
+                        spacing: 8px;
+                        height: 36px;
+
+                        // Save status (left)
+                        HorizontalLayout {
+                            spacing: 5px;
+                            alignment: start;
+                            Text {
+                                text: root.save-status;
+                                font-size: 11px;
+                                color: root.save-status-kind == "error" ? Theme.c-danger :
+                                       root.save-status-kind == "dirty" ? Theme.c-accent : Theme.c-dim;
+                                vertical-alignment: center;
+                            }
+                            Image {
+                                source: root.save-status-kind == "error" ? @image-url("../../../assets/icons/alert.svg") :
+                                        root.save-status-kind == "saved" ? @image-url("../../../assets/icons/check.svg") :
+                                        @image-url("../../../assets/icons/save.svg");
+                                width: 13px;
+                                height: 13px;
+                                colorize: root.save-status-kind == "error" ? Theme.c-danger :
+                                          root.save-status-kind == "dirty" ? Theme.c-accent :
+                                          root.save-status-kind == "saved" ? Theme.c-green : Theme.c-dim;
+                                y: (parent.height - self.height) / 2;
+                            }
+                        }
+
+                        Rectangle { horizontal-stretch: 1; }
+
+                        // Filename + Brand (right)
+                        HorizontalLayout {
+                            spacing: 7px;
+                            alignment: end;
+
+                            if root.is-dirty : Rectangle {
+                                width: 7px;
+                                height: 7px;
+                                border-radius: 4px;
+                                background: Theme.c-accent;
+                                y: (parent.height - self.height) / 2;
+                            }
+                            Text {
+                                text: root.file-name;
+                                font-size: 11px;
+                                color: Theme.c-dim;
+                                vertical-alignment: center;
+                                max-width: 110px;
+                                overflow: elide;
+                            }
+                            Text {
+                                text: "راست‌نگار";
+                                font-size: 16px;
+                                font-weight: 700;
+                                color: Theme.c-ink;
+                                vertical-alignment: center;
+                            }
+                            Rectangle {
+                                width: 28px;
+                                height: 28px;
+                                y: (parent.height - self.height) / 2;
+                                border-radius: 8px;
+                                background: Theme.c-mark-bg;
+                                Image {
+                                    source: @image-url("../../../assets/icons/pen.svg");
+                                    width: 16px;
+                                    height: 16px;
+                                    colorize: #fff8f0;
+                                    x: (parent.width - self.width) / 2;
+                                    y: (parent.height - self.height) / 2;
+                                }
+                            }
+                        }
+                    }
+
+                    // Centered mode tabs row
+                    Rectangle {
+                        height: 36px;
+                        Rectangle {
+                            height: 34px;
+                            width: mode-row-compact.preferred-width;
+                            x: (parent.width - self.width) / 2;
+                            y: (parent.height - self.height) / 2;
+                            border-radius: 10px;
+                            background: Theme.c-rail;
+                            border-width: 1px;
+                            border-color: Theme.c-line;
+                            mode-row-compact := HorizontalLayout {
+                                padding: 2px;
+                                spacing: 2px;
+                                ModeTab {
+                                    label: "دوگانه";
+                                    icon: @image-url("../../../assets/icons/split.svg");
+                                    active: root.view-mode == "split";
+                                    tooltip: "نمای دوگانه (Ctrl+3)";
+                                    clicked => { root.set-mode("split"); }
+                                }
+                                ModeTab {
+                                    label: "ویرایش";
+                                    icon: @image-url("../../../assets/icons/pen.svg");
+                                    active: root.view-mode == "edit";
+                                    tooltip: "نمای ویرایش (Ctrl+2)";
+                                    clicked => { root.set-mode("edit"); }
+                                }
+                                ModeTab {
+                                    label: "مطالعه";
+                                    icon: @image-url("../../../assets/icons/eye.svg");
+                                    active: root.view-mode == "read";
+                                    tooltip: "نمای مطالعه (Ctrl+1)";
+                                    clicked => { root.set-mode("read"); }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            Rectangle { height: 1px; background: Theme.c-line; }
+
+            // Notice banner (external modification / save error)
+            if root.banner-text != "" : Rectangle {
+                height: 38px;
+                background: root.banner-is-error ? Theme.c-tint : Theme.c-quote;
+                HorizontalLayout {
+                    padding-left: 16px;
+                    padding-right: 16px;
+                    spacing: 8px;
+                    SoftButton {
+                        label: "بستن";
+                        bg-normal: Theme.c-surface;
+                        clicked => { root.dismiss-banner(); }
+                    }
+                    if !root.banner-is-error : SoftButton {
+                        label: "بارگذاری مجدد";
+                        primary: true;
+                        clicked => { root.reload-doc(); }
+                    }
+                    Rectangle { horizontal-stretch: 1; }
+                    Text {
+                        text: root.banner-text;
+                        font-size: 12px;
+                        color: root.banner-is-error ? Theme.c-danger : Theme.c-ink;
+                        vertical-alignment: center;
+                    }
+                    if root.banner-is-error : Image {
+                        source: @image-url("../../../assets/icons/alert.svg");
+                        width: 16px;
+                        height: 16px;
+                        colorize: Theme.c-danger;
+                        y: (parent.height - self.height) / 2;
+                    }
+                }
+            }
+
+            // Custom Themed Find & Replace Bar
+            if root.find-open : Rectangle {
+                height: 46px;
+                background: Theme.c-surface;
+                HorizontalLayout {
+                    padding-left: 16px;
+                    padding-right: 16px;
+                    spacing: 8px;
+                    alignment: center;
+
+                    IconButton {
+                        icon: @image-url("../../../assets/icons/close.svg");
+                        width: 28px;
+                        height: 28px;
+                        icon-size: 15px;
+                        tooltip: "بستن جست‌وجو (Esc)";
+                        tooltip-above: false;
+                        clicked => { root.find-open = false; }
+                    }
+
+                    SoftButton {
+                        label: "جایگزینی همه";
+                        clicked => { root.replace-all-clicked(root.find-query, root.replace-query); }
+                    }
+
+                    // Custom replace input
+                    Rectangle {
+                        width: root.compact ? 110px : 170px;
+                        height: 30px;
+                        border-radius: 7px;
+                        border-width: 1px;
+                        border-color: replace-input.has-focus ? Theme.c-accent : Theme.c-line;
+                        background: Theme.c-bg;
+                        HorizontalLayout {
+                            padding-left: 8px;
+                            padding-right: 8px;
+                            replace-input := TextInput {
+                                text <=> root.replace-query;
+                                font-size: 12px;
+                                color: Theme.c-ink;
+                                selection-background-color: Theme.c-tint;
+                                selection-foreground-color: Theme.c-ink;
+                                horizontal-alignment: right;
+                                vertical-alignment: center;
+                                single-line: true;
+                            }
+                        }
+                        if root.replace-query == "" : Text {
+                            text: "جایگزین با…";
+                            font-size: 11px;
+                            color: Theme.c-dim;
+                            horizontal-alignment: right;
+                            vertical-alignment: center;
+                            x: 8px;
+                            width: parent.width - 16px;
+                            height: parent.height;
+                        }
+                    }
+
+                    Text {
+                        text: root.find-count;
+                        font-size: 11px;
+                        color: Theme.c-dim;
+                        vertical-alignment: center;
+                        min-width: 64px;
+                        horizontal-alignment: center;
+                    }
+
+                    // Custom search input
+                    Rectangle {
+                        horizontal-stretch: 1;
+                        max-width: 320px;
+                        height: 30px;
+                        border-radius: 7px;
+                        border-width: 1px;
+                        border-color: find-input.has-focus ? Theme.c-accent : Theme.c-line;
+                        background: Theme.c-bg;
+                        HorizontalLayout {
+                            padding-left: 8px;
+                            padding-right: 8px;
+                            spacing: 6px;
+                            find-input := TextInput {
+                                text <=> root.find-query;
+                                font-size: 12px;
+                                color: Theme.c-ink;
+                                selection-background-color: Theme.c-tint;
+                                selection-foreground-color: Theme.c-ink;
+                                horizontal-alignment: right;
+                                vertical-alignment: center;
+                                single-line: true;
+                                edited => { root.find-changed(self.text); }
+                            }
+                            Image {
+                                source: @image-url("../../../assets/icons/search.svg");
+                                width: 14px;
+                                height: 14px;
+                                colorize: Theme.c-dim;
+                                y: (parent.height - self.height) / 2;
+                            }
+                        }
+                        if root.find-query == "" : Text {
+                            text: "جست‌وجو در فایل…";
+                            font-size: 11px;
+                            color: Theme.c-dim;
+                            horizontal-alignment: right;
+                            vertical-alignment: center;
+                            x: 8px;
+                            width: parent.width - 34px;
+                            height: parent.height;
+                        }
+                    }
+                }
+            }
+            if root.find-open : Rectangle { height: 1px; background: Theme.c-line; }
+
+            // =========================================================
+            // 2. Main Workspace
+            //    RTL Split Orientation:
+            //      LEFT  = Editor / Writing Pane (50%)
+            //      RIGHT = Reading Pane (50%, Primary)
+            // =========================================================
+            Rectangle {
+                vertical-stretch: 1;
+                background: Theme.c-desk;
+                clip: true;
+
+                // --- LEFT PANE (in Split): Borderless Paper Editor ---
+                Rectangle {
+                    x: 0px;
+                    y: 0px;
+                    width: root.view-mode == "split" ? (parent.width - 1px) / 2 : parent.width;
+                    height: parent.height;
+                    visible: root.view-mode == "edit" || root.view-mode == "split";
+                    background: Theme.c-surface;
+                    clip: true;
+
+                    VerticalLayout {
+                        spacing: 0px;
+
+                        // Sticky Markdown formatting strip (pinned above editor-scroll, never scrolls away)
+                        Rectangle {
+                            height: 38px;
+                            background: Theme.c-bg;
+                            clip: true;
+                            HorizontalLayout {
+                                padding-left: 14px;
+                                padding-right: 14px;
+                                spacing: 3px;
+                                alignment: end;
+                                FormatChip { label: "خط"; muted: true; tooltip: "درج خط جداکننده"; clicked => { root.insert-snippet("rule"); } }
+                                FormatChip { label: "جدول"; tooltip: "درج جدول مارک‌داون"; clicked => { root.insert-snippet("table"); } }
+                                FormatChip { label: "چک‌لیست"; tooltip: "درج مورد چک‌لیست"; clicked => { root.insert-snippet("task"); } }
+                                FormatChip { label: "فهرست"; tooltip: "درج فهرست نقطه‌ای"; clicked => { root.insert-snippet("list"); } }
+                                FormatChip { label: "کد"; tooltip: "درج بلوک کد"; clicked => { root.insert-snippet("code"); } }
+                                FormatChip { label: "نقل‌قول"; tooltip: "درج نقل‌قول"; clicked => { root.insert-snippet("quote"); } }
+                                FormatChip { label: "مورب"; tooltip: "متن مورب (*متن*)"; clicked => { root.insert-snippet("italic"); } }
+                                FormatChip { label: "ضخیم"; bold-text: true; tooltip: "متن ضخیم (**متن**)"; clicked => { root.insert-snippet("bold"); } }
+                                FormatChip { label: "تیتر ۲"; bold-text: true; tooltip: "درج تیتر سطح ۲ (##)"; clicked => { root.insert-snippet("h2"); } }
+                                FormatChip { label: "تیتر ۱"; bold-text: true; tooltip: "درج تیتر سطح ۱ (#)"; clicked => { root.insert-snippet("h1"); } }
+                            }
+                        }
+                        Rectangle { height: 1px; background: Theme.c-line; }
+
+                        // Scrollable borderless TextInput with 92px bottom clearance for Floating Dock
+                        editor-scroll := Flickable {
+                            vertical-stretch: 1;
+                            interactive: true;
+                            content-width: self.width;
+                            content-height: Math.max(self.height, editor-inner.preferred-height);
+
+                            TouchArea {
+                                width: editor-scroll.width;
+                                height: Math.max(editor-scroll.height, editor-inner.preferred-height);
+                                clicked => { editor-input.focus(); }
+                            }
+
+                            editor-inner := VerticalLayout {
+                                width: editor-scroll.width;
+                                padding-top: 22px;
+                                padding-bottom: 92px;
+                                padding-left: root.compact ? 16px : 32px;
+                                padding-right: root.compact ? 16px : 32px;
+
+                                editor-input := TextInput {
+                                    text <=> root.editor-text;
+                                    font-family: root.read-font;
+                                    font-size: root.font-size-px * 1px;
+                                    color: Theme.c-ink;
+                                    selection-background-color: Theme.c-tint;
+                                    selection-foreground-color: Theme.c-ink;
+                                    horizontal-alignment: root.rtl-align ? right : left;
+                                    single-line: false;
+                                    wrap: word-wrap;
+                                    edited => { root.edited(self.text); }
+                                }
+                            }
+
+                            if root.editor-text == "" : Text {
+                                text: "شروع به نوشتن کنید…";
+                                font-family: root.read-font;
+                                font-size: root.font-size-px * 1px;
+                                color: Theme.c-dim;
+                                horizontal-alignment: root.rtl-align ? right : left;
+                                x: root.compact ? 16px : 32px;
+                                y: 22px;
+                                width: parent.width - (root.compact ? 32px : 64px);
+                            }
+                        }
+                    }
+                }
+
+                // Crisp 1px center split divider
+                if root.view-mode == "split" : Rectangle {
+                    x: (parent.width - 1px) / 2;
+                    y: 0px;
+                    width: 1px;
+                    height: parent.height;
+                    background: Theme.c-line;
+                }
+
+                // --- RIGHT PANE (in Split, Primary): Editorial Paper Reader ---
+                Rectangle {
+                    x: root.view-mode == "split" ? (parent.width - 1px) / 2 + 1px : 0px;
+                    y: 0px;
+                    width: root.view-mode == "split" ? (parent.width - 1px) / 2 : parent.width;
+                    height: parent.height;
+                    visible: root.view-mode == "read" || root.view-mode == "split";
+                    background: (root.view-mode == "read" && root.wide-reading) ? Theme.c-bg : Theme.c-desk;
+                    clip: true;
+
+                    property <bool> is-sheet: root.view-mode == "read" && !root.wide-reading;
+
+                    reader-scroll := Flickable {
+                        width: 100%;
+                        height: 100%;
+                        interactive: true;
+                        content-width: self.width;
+                        content-height: Math.max(self.height, paper-outer.preferred-height);
+
+                        paper-outer := VerticalLayout {
+                            width: reader-scroll.width;
+                            padding-top: is-sheet ? 18px : 0px;
+                            padding-bottom: is-sheet ? 92px : 0px;
+                            padding-left: is-sheet ? (root.compact ? 10px : 20px) : 0px;
+                            padding-right: is-sheet ? (root.compact ? 10px : 20px) : 0px;
+                            alignment: start;
+
+                            // Centered Editorial Paper Card
+                            Rectangle {
+                                width: is-sheet ? Math.min(860px, reader-scroll.width - (root.compact ? 20px : 40px)) : reader-scroll.width;
+                                x: (parent.width - self.width) / 2;
+                                min-height: is-sheet ? Math.max(reader-scroll.height - 110px, 260px) : reader-scroll.height;
+                                background: Theme.c-bg;
+                                border-radius: is-sheet ? 15px : 0px;
+                                border-width: is-sheet ? 1px : 0px;
+                                border-color: Theme.c-line;
+                                drop-shadow-blur: is-sheet ? 24px : 0px;
+                                drop-shadow-offset-y: is-sheet ? 4px : 0px;
+                                drop-shadow-color: Theme.c-card-shadow;
+
+                                VerticalLayout {
+                                    padding-top: root.compact ? 22px : (root.view-mode == "split" ? 24px : 38px);
+                                    padding-bottom: is-sheet ? 52px : 92px;
+                                    padding-left: root.compact ? 18px : (root.view-mode == "split" ? 26px : 58px);
+                                    padding-right: root.compact ? 18px : (root.view-mode == "split" ? 30px : 58px);
+                                    spacing: 0px;
+                                    alignment: start;
+
+                                    // Empty state
+                                    if root.paper-title == "" && root.blocks.length == 0 : VerticalLayout {
+                                        padding-top: 72px;
+                                        spacing: 12px;
+                                        alignment: center;
+                                        Text {
+                                            text: "صفحهٔ تازه‌ای پیش روی شماست";
+                                            font-family: root.read-font;
+                                            font-size: 20px;
+                                            font-weight: 700;
+                                            color: Theme.c-ink;
+                                            horizontal-alignment: center;
+                                        }
+                                        Text {
+                                            text: "یک فایل مارک‌داون محلی باز کنید یا همین‌جا شروع به نوشتن کنید.";
+                                            font-size: 13px;
+                                            color: Theme.c-dim;
+                                            horizontal-alignment: center;
+                                        }
+                                        HorizontalLayout {
+                                            padding-top: 8px;
+                                            alignment: center;
+                                            spacing: 8px;
+                                            SoftButton {
+                                                label: "شروع نوشتن";
+                                                bg-normal: Theme.c-surface;
+                                                h-pad: 14px;
+                                                clicked => { root.set-mode("split"); }
+                                            }
+                                            SoftButton {
+                                                label: "باز کردن فایل";
+                                                primary: true;
+                                                h-pad: 14px;
+                                                clicked => { root.open-doc(); }
+                                            }
+                                        }
+                                    }
+
+                                    // Paper Display Title (H1) + Reading Time Meta
+                                    if root.paper-title != "" : VerticalLayout {
+                                        spacing: 8px;
+                                        Text {
+                                            text: root.paper-title;
+                                            font-family: root.read-font;
+                                            font-size: (root.font-size-px + (root.compact ? 11 : 17)) * 1px;
+                                            font-weight: 700;
+                                            color: Theme.c-ink;
+                                            wrap: word-wrap;
+                                            horizontal-alignment: root.rtl-align ? right : left;
+                                        }
+                                        HorizontalLayout {
+                                            spacing: 6px;
+                                            alignment: root.rtl-align ? end : start;
+                                            Text {
+                                                text: root.stats-reading;
+                                                font-size: 11px;
+                                                color: Theme.c-dim;
+                                                vertical-alignment: center;
+                                            }
+                                            Image {
+                                                source: @image-url("../../../assets/icons/clock.svg");
+                                                width: 13px;
+                                                height: 13px;
+                                                colorize: Theme.c-dim;
+                                                y: (parent.height - self.height) / 2;
+                                            }
+                                        }
+                                        Rectangle { height: 6px; }
+                                    }
+
+                                    // Rich Markdown Blocks
+                                    for block in root.blocks : VerticalLayout {
+                                        if block.kind == "h1" : VerticalLayout {
+                                            padding-top: 12px;
+                                            padding-bottom: 6px;
+                                            Text {
+                                                text: block.text;
+                                                font-family: root.read-font;
+                                                font-size: (root.font-size-px + 12) * 1px;
+                                                font-weight: 700;
+                                                color: Theme.c-ink;
+                                                wrap: word-wrap;
+                                                horizontal-alignment: root.rtl-align ? right : left;
+                                            }
+                                        }
+                                        if block.kind == "h2" : VerticalLayout {
+                                            padding-top: 18px;
+                                            padding-bottom: 6px;
+                                            Text {
+                                                text: block.text;
+                                                font-family: root.read-font;
+                                                font-size: (root.font-size-px + 6) * 1px;
+                                                font-weight: 700;
+                                                color: Theme.c-ink;
+                                                wrap: word-wrap;
+                                                horizontal-alignment: root.rtl-align ? right : left;
+                                            }
+                                        }
+                                        if block.kind == "h3" : VerticalLayout {
+                                            padding-top: 14px;
+                                            padding-bottom: 4px;
+                                            Text {
+                                                text: block.text;
+                                                font-family: root.read-font;
+                                                font-size: (root.font-size-px + 3) * 1px;
+                                                font-weight: 700;
+                                                color: Theme.c-ink;
+                                                wrap: word-wrap;
+                                                horizontal-alignment: root.rtl-align ? right : left;
+                                            }
+                                        }
+                                        if block.kind == "h4" : VerticalLayout {
+                                            padding-top: 10px;
+                                            padding-bottom: 4px;
+                                            Text {
+                                                text: block.text;
+                                                font-family: root.read-font;
+                                                font-size: (root.font-size-px + 1) * 1px;
+                                                font-weight: 700;
+                                                color: Theme.c-ink;
+                                                wrap: word-wrap;
+                                                horizontal-alignment: root.rtl-align ? right : left;
+                                            }
+                                        }
+                                        if block.kind == "p" : VerticalLayout {
+                                            padding-top: 4px;
+                                            padding-bottom: 8px;
+                                            StyledText {
+                                                text: block.styled;
+                                                default-font-family: root.read-font;
+                                                default-font-size: root.font-size-px * 1px;
+                                                default-color: Theme.c-ink;
+                                                link-color: Theme.c-accent;
+                                                selectable: true;
+                                                selection-background-color: Theme.c-tint;
+                                                selection-foreground-color: Theme.c-ink;
+                                                horizontal-alignment: root.rtl-align ? right : left;
+                                                link-clicked(url) => { root.link-clicked(url); }
+                                            }
+                                        }
+                                        if block.kind == "quote" : VerticalLayout {
+                                            padding-top: 8px;
+                                            padding-bottom: 10px;
+                                            Rectangle {
+                                                background: Theme.c-quote;
+                                                border-radius: 8px;
+                                                border-width: 1px;
+                                                border-color: Theme.c-line;
+                                                VerticalLayout {
+                                                    padding-top: 13px;
+                                                    padding-bottom: 13px;
+                                                    padding-left: 20px;
+                                                    padding-right: 20px;
+                                                    StyledText {
+                                                        text: block.styled;
+                                                        default-font-family: root.read-font;
+                                                        default-font-size: root.font-size-px * 1px;
+                                                        default-color: Theme.c-green;
+                                                        link-color: Theme.c-accent;
+                                                        selectable: true;
+                                                        selection-background-color: Theme.c-tint;
+                                                        selection-foreground-color: Theme.c-ink;
+                                                        horizontal-alignment: root.rtl-align ? right : left;
+                                                        link-clicked(url) => { root.link-clicked(url); }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        if block.kind == "code" : VerticalLayout {
+                                            padding-top: 10px;
+                                            padding-bottom: 10px;
+                                            Rectangle {
+                                                background: Theme.c-rail;
+                                                border-radius: 9px;
+                                                border-width: 1px;
+                                                border-color: Theme.c-line;
+                                                VerticalLayout {
+                                                    padding: 14px;
+                                                    spacing: 6px;
+                                                    if block.meta != "" : HorizontalLayout {
+                                                        alignment: end;
+                                                        Rectangle {
+                                                            height: 20px;
+                                                            border-radius: 5px;
+                                                            background: Theme.c-surface;
+                                                            border-width: 1px;
+                                                            border-color: Theme.c-line;
+                                                            HorizontalLayout {
+                                                                padding-left: 7px;
+                                                                padding-right: 7px;
+                                                                Text {
+                                                                    text: block.meta;
+                                                                    font-size: 10px;
+                                                                    color: Theme.c-dim;
+                                                                    vertical-alignment: center;
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                    Text {
+                                                        text: block.text;
+                                                        font-size: (root.font-size-px - 2) * 1px;
+                                                        color: Theme.c-ink;
+                                                        wrap: word-wrap;
+                                                        horizontal-alignment: left;
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        if block.kind == "list" : HorizontalLayout {
+                                            padding-top: 4px;
+                                            padding-bottom: 4px;
+                                            padding-left: 6px;
+                                            padding-right: 6px;
+                                            spacing: 9px;
+                                            if !root.rtl-align : Text {
+                                                text: block.meta;
+                                                font-family: root.read-font;
+                                                font-size: root.font-size-px * 1px;
+                                                font-weight: 700;
+                                                color: Theme.c-accent;
+                                                horizontal-stretch: 0;
+                                            }
+                                            StyledText {
+                                                text: block.styled;
+                                                default-font-family: root.read-font;
+                                                default-font-size: root.font-size-px * 1px;
+                                                default-color: Theme.c-ink;
+                                                link-color: Theme.c-accent;
+                                                selectable: true;
+                                                selection-background-color: Theme.c-tint;
+                                                selection-foreground-color: Theme.c-ink;
+                                                horizontal-stretch: 1;
+                                                horizontal-alignment: root.rtl-align ? right : left;
+                                                link-clicked(url) => { root.link-clicked(url); }
+                                            }
+                                            if root.rtl-align : Text {
+                                                text: block.meta;
+                                                font-family: root.read-font;
+                                                font-size: root.font-size-px * 1px;
+                                                font-weight: 700;
+                                                color: Theme.c-accent;
+                                                horizontal-stretch: 0;
+                                            }
+                                        }
+                                        if block.kind == "task_checked" || block.kind == "task_unchecked" : HorizontalLayout {
+                                            padding-top: 4px;
+                                            padding-bottom: 4px;
+                                            padding-left: 6px;
+                                            padding-right: 6px;
+                                            spacing: 10px;
+                                            if !root.rtl-align : Rectangle {
+                                                width: 17px;
+                                                height: 17px;
+                                                y: 5px;
+                                                border-radius: 4px;
+                                                border-width: 1.5px;
+                                                border-color: block.kind == "task_checked" ? Theme.c-green : Theme.c-dim;
+                                                background: block.kind == "task_checked" ? Theme.c-green : transparent;
+                                                if block.kind == "task_checked" : Image {
+                                                    source: @image-url("../../../assets/icons/check.svg");
+                                                    width: 12px;
+                                                    height: 12px;
+                                                    colorize: #ffffff;
+                                                    x: (parent.width - self.width) / 2;
+                                                    y: (parent.height - self.height) / 2;
+                                                }
+                                            }
+                                            StyledText {
+                                                text: block.styled;
+                                                default-font-family: root.read-font;
+                                                default-font-size: root.font-size-px * 1px;
+                                                default-color: block.kind == "task_checked" ? Theme.c-dim : Theme.c-ink;
+                                                link-color: Theme.c-accent;
+                                                selectable: true;
+                                                selection-background-color: Theme.c-tint;
+                                                selection-foreground-color: Theme.c-ink;
+                                                horizontal-stretch: 1;
+                                                horizontal-alignment: root.rtl-align ? right : left;
+                                                link-clicked(url) => { root.link-clicked(url); }
+                                            }
+                                            if root.rtl-align : Rectangle {
+                                                width: 17px;
+                                                height: 17px;
+                                                y: 5px;
+                                                border-radius: 4px;
+                                                border-width: 1.5px;
+                                                border-color: block.kind == "task_checked" ? Theme.c-green : Theme.c-dim;
+                                                background: block.kind == "task_checked" ? Theme.c-green : transparent;
+                                                if block.kind == "task_checked" : Image {
+                                                    source: @image-url("../../../assets/icons/check.svg");
+                                                    width: 12px;
+                                                    height: 12px;
+                                                    colorize: #ffffff;
+                                                    x: (parent.width - self.width) / 2;
+                                                    y: (parent.height - self.height) / 2;
+                                                }
+                                            }
+                                        }
+                                        if block.kind == "table_header" : VerticalLayout {
+                                            padding-top: 10px;
+                                            Rectangle {
+                                                background: Theme.c-rail;
+                                                border-width: 1px;
+                                                border-color: Theme.c-line;
+                                                height: 40px;
+                                                for cell[idx] in block.cells : Rectangle {
+                                                    x: (parent.width / block.cells.length) * idx;
+                                                    width: parent.width / block.cells.length;
+                                                    height: parent.height;
+                                                    border-width: idx > 0 ? 1px : 0px;
+                                                    border-color: Theme.c-line;
+                                                    Text {
+                                                        x: 11px;
+                                                        width: parent.width - 22px;
+                                                        height: parent.height;
+                                                        text: root.rtl-align ? block.cells[block.cells.length - 1 - idx] : cell;
+                                                        font-family: root.read-font;
+                                                        font-size: (root.font-size-px - 1) * 1px;
+                                                        font-weight: 700;
+                                                        color: Theme.c-ink;
+                                                        wrap: word-wrap;
+                                                        vertical-alignment: center;
+                                                        horizontal-alignment: root.rtl-align ? right : left;
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        if block.kind == "table_row" : Rectangle {
+                                            background: Theme.c-surface;
+                                            border-width: 1px;
+                                            border-color: Theme.c-line;
+                                            height: 40px;
+                                            for cell[idx] in block.cells : Rectangle {
+                                                x: (parent.width / block.cells.length) * idx;
+                                                width: parent.width / block.cells.length;
+                                                height: parent.height;
+                                                border-width: idx > 0 ? 1px : 0px;
+                                                border-color: Theme.c-line;
+                                                Text {
+                                                    x: 11px;
+                                                    width: parent.width - 22px;
+                                                    height: parent.height;
+                                                    text: root.rtl-align ? block.cells[block.cells.length - 1 - idx] : cell;
+                                                    font-family: root.read-font;
+                                                    font-size: (root.font-size-px - 1) * 1px;
+                                                    color: Theme.c-ink;
+                                                    wrap: word-wrap;
+                                                    vertical-alignment: center;
+                                                    horizontal-alignment: root.rtl-align ? right : left;
+                                                }
+                                            }
+                                        }
+                                        if block.kind == "footnote" : HorizontalLayout {
+                                            padding-top: 4px;
+                                            padding-bottom: 4px;
+                                            spacing: 6px;
+                                            StyledText {
+                                                text: block.styled;
+                                                default-font-family: root.read-font;
+                                                default-font-size: (root.font-size-px - 3) * 1px;
+                                                default-color: Theme.c-dim;
+                                                link-color: Theme.c-accent;
+                                                selectable: true;
+                                                horizontal-stretch: 1;
+                                                horizontal-alignment: root.rtl-align ? right : left;
+                                                link-clicked(url) => { root.link-clicked(url); }
+                                            }
+                                            Text {
+                                                text: "[" + block.meta + "]";
+                                                font-size: (root.font-size-px - 3) * 1px;
+                                                font-weight: 700;
+                                                color: Theme.c-accent;
+                                                horizontal-stretch: 0;
+                                            }
+                                        }
+                                        if block.kind == "rule" : VerticalLayout {
+                                            padding-top: 12px;
+                                            padding-bottom: 10px;
+                                            Rectangle {
+                                                height: 1px;
+                                                background: Theme.c-line;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Reading progress rail neatly on the outer right edge of the Reading Pane
+                    if reader-scroll.content-height > reader-scroll.height + 8px : Rectangle {
+                        x: parent.width - self.width - 6px;
+                        y: 12px;
+                        width: 4px;
+                        height: parent.height - 24px;
+                        border-radius: 2px;
+                        background: Theme.c-line;
+
+                        Rectangle {
+                            property <float> ratio: Math.clamp(-reader-scroll.content-y / Math.max(1px, reader-scroll.content-height - reader-scroll.height), 0.0, 1.0);
+                            property <length> thumb-h: Math.max(28px, parent.height * (reader-scroll.height / Math.max(1px, reader-scroll.content-height)));
+                            width: 4px;
+                            height: self.thumb-h;
+                            y: (parent.height - self.thumb-h) * self.ratio;
+                            border-radius: 2px;
+                            background: Theme.c-accent;
+                        }
+                    }
+
+                    // Floating circular Back-to-Top button with hover tooltip
+                    if reader-scroll.content-y < -120px : Rectangle {
+                        width: 40px;
+                        height: 40px;
+                        border-radius: 20px;
+                        x: parent.width - self.width - 20px;
+                        y: parent.height - self.height - (root.compact ? 74px : 20px);
+                        background: top-ta.has-hover ? Theme.c-tint : Theme.c-surface;
+                        border-width: 1px;
+                        border-color: Theme.c-dock-border;
+                        drop-shadow-blur: 14px;
+                        drop-shadow-offset-y: 3px;
+                        drop-shadow-color: Theme.c-dock-shadow;
+                        animate background { duration: 120ms; }
+
+                        Image {
+                            source: @image-url("../../../assets/icons/arrow-up.svg");
+                            width: 18px;
+                            height: 18px;
+                            colorize: top-ta.has-hover ? Theme.c-accent : Theme.c-ink;
+                            x: (parent.width - self.width) / 2;
+                            y: (parent.height - self.height) / 2;
+                        }
+
+                        top-ta := TouchArea {
+                            mouse-cursor: pointer;
+                            changed has-hover => {
+                                if (self.has-hover) {
+                                    TooltipState.show(
+                                        "بازگشت به بالا",
+                                        parent.absolute-position.x,
+                                        parent.absolute-position.y,
+                                        parent.width,
+                                        parent.height,
+                                        true
+                                    );
+                                } else {
+                                    TooltipState.hide("بازگشت به بالا");
+                                }
+                            }
+                            clicked => {
+                                TooltipState.clear();
+                                reader-scroll.content-y = 0px;
+                            }
+                        }
+                    }
+                }
+
+                // =========================================================
+                // 3. Elevated Floating Bottom Dock (always accessible)
+                // =========================================================
+                FloatingDock {
+                    x: (parent.width - self.width) / 2;
+                    y: parent.height - self.height - 14px;
+                    view-mode: root.view-mode;
+                    compact: root.compact;
+                    is-dirty: root.is-dirty;
+                    find-open: root.find-open;
+                    wide-reading: root.wide-reading;
+                    rtl-align: root.rtl-align;
+                    settings-open: root.settings-open;
+                    dock-pinned: root.dock-pinned;
+
+                    new-doc => { root.new-doc(); }
+                    open-doc => { root.open-doc(); }
+                    save-doc => { root.save-doc(); }
+                    save-as-doc => { root.save-as-doc(); }
+                    toggle-find => { root.find-open = !root.find-open; }
+                    toggle-wide => { root.set-wide-reading(!root.wide-reading); }
+                    toggle-rtl => { root.set-rtl-align(!root.rtl-align); }
+                    toggle-settings => { root.settings-open = !root.settings-open; }
+                    toggle-pin => { root.set-dock-pinned(!root.dock-pinned); }
+                }
+
+                // =========================================================
+                // 4. Settings Modal Overlay
+                // =========================================================
+                if root.settings-open : SettingsModal {
+                    width: parent.width;
+                    height: parent.height;
+                    read-font: root.read-font;
+                    font-size-px: root.font-size-px;
+                    default-mode: root.default-mode;
+                    auto-save: root.auto-save;
+
+                    close-requested => { root.settings-open = false; }
+                    set-theme(t) => { root.set-theme(t); }
+                    set-palette(p) => { root.set-palette(p); }
+                    set-font(f) => { root.set-font(f); }
+                    set-font-size(s) => { root.set-font-size(s); }
+                    set-default-mode(m) => { root.set-default-mode(m); }
+                    set-auto-save(a) => { root.set-auto-save(a); }
+                }
+            }
+
+            // =========================================================
+            // 5. Subtle Bottom Status Bar (.desk-status)
+            // =========================================================
+            Rectangle { height: 1px; background: Theme.c-line; }
+            Rectangle {
+                height: 26px;
+                background: Theme.c-desk;
+                HorizontalLayout {
+                    padding-left: 16px;
+                    padding-right: 16px;
+                    spacing: 14px;
+
+                    Text {
+                        text: root.encoding-label;
+                        font-size: 10px;
+                        color: Theme.c-dim;
+                        vertical-alignment: center;
+                    }
+                    Rectangle { horizontal-stretch: 1; }
+                    Text {
+                        text: root.stats-lines;
+                        font-size: 11px;
+                        color: Theme.c-dim;
+                        vertical-alignment: center;
+                    }
+                    Text {
+                        text: root.stats-words;
+                        font-size: 11px;
+                        color: Theme.c-dim;
+                        vertical-alignment: center;
+                    }
+                }
+            }
+        }
+    }
+
+    // Window-level Hover Tooltip Overlay (topmost z-order, clamped to viewport)
+    TooltipOverlay {
+        window-width: root.width;
+        window-height: root.height;
+    }
+}

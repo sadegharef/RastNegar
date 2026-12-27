@@ -1,0 +1,66 @@
+[workspace]
+
+[package]
+name = "rastnegar-android"
+version = "3.0.0"
+edition = "2021"
+description = "Pure Native Rust Android entry point for RastNegar"
+
+[lib]
+name = "rastnegar_android"
+crate-type = ["cdylib"]
+
+[dependencies]
+rastnegar-app = { path = "../rastnegar-app", default-features = false, features = ["android"] }
+slint = { version = "1.19", default-features = false, features = ["std", "backend-android-activity-06", "renderer-software", "compat-1-2"] }
+robius-file-picker = "0.3"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[package.metadata.android]
+package = "ir.rastnegar.app"
+apk_name = "RastNegar-Android"
+assets = "../../assets"
+resources = "res"
+build_targets = ["aarch64-linux-android", "armv7-linux-androideabi"]
+
+[package.metadata.android.sdk]
+min_sdk_version = 24
+target_sdk_version = 35
+
+[package.metadata.android.application]
+label = "راست‌نگار"
+icon = "@mipmap/ic_launcher"
+
+[package.metadata.android.application.activity]
+exported = true
+
+# Default App registration for Markdown and plain text MIME types
+[[package.metadata.android.application.activity.intent_filter]]
+actions = ["android.intent.action.VIEW", "android.intent.action.EDIT"]
+categories = ["android.intent.category.DEFAULT", "android.intent.category.BROWSABLE"]
+data = [
+    { mime_type = "text/markdown" },
+    { mime_type = "text/x-markdown" },
+    { mime_type = "text/plain" },
+]
+
+# Extension-based fallback when file managers dispatch .md/.markdown/.mkd/.txt with generic MIME
+[[package.metadata.android.application.activity.intent_filter]]
+actions = ["android.intent.action.VIEW", "android.intent.action.EDIT"]
+categories = ["android.intent.category.DEFAULT", "android.intent.category.BROWSABLE"]
+data = [
+    { scheme = "file", host = "*", path_pattern = ".*\\.md", mime_type = "*/*" },
+    { scheme = "file", host = "*", path_pattern = ".*\\.markdown", mime_type = "*/*" },
+    { scheme = "file", host = "*", path_pattern = ".*\\.mkd", mime_type = "*/*" },
+    { scheme = "file", host = "*", path_pattern = ".*\\.txt", mime_type = "*/*" },
+    { scheme = "content", host = "*", path_pattern = ".*\\.md", mime_type = "*/*" },
+    { scheme = "content", host = "*", path_pattern = ".*\\.markdown", mime_type = "*/*" },
+    { scheme = "content", host = "*", path_pattern = ".*\\.mkd", mime_type = "*/*" },
+    { scheme = "content", host = "*", path_pattern = ".*\\.txt", mime_type = "*/*" },
+]

@@ -1,0 +1,236 @@
+// Floating Bottom Dock — elevated pill housing all RastNegar document & view actions
+
+import { Theme } from "theme.slint";
+import { IconButton, TooltipState } from "components.slint";
+
+component DockDivider inherits Rectangle {
+    width: 7px;
+    height: 22px;
+    background: transparent;
+
+    Rectangle {
+        width: 1px;
+        height: 18px;
+        x: 3px;
+        y: 2px;
+        background: Theme.c-line;
+    }
+}
+
+export component FloatingDock inherits Rectangle {
+    in property <string> view-mode: "split";
+    in property <bool> compact: false;
+    in property <bool> is-dirty: false;
+    in property <bool> find-open: false;
+    in property <bool> wide-reading: false;
+    in property <bool> rtl-align: true;
+    in property <bool> settings-open: false;
+    in property <bool> dock-pinned: true;
+
+    callback new-doc;
+    callback open-doc;
+    callback save-doc;
+    callback save-as-doc;
+    callback toggle-find;
+    callback toggle-wide;
+    callback toggle-rtl;
+    callback toggle-settings;
+    callback toggle-pin;
+
+    property <bool> auto-hide-active: !root.dock-pinned && root.view-mode == "read";
+    property <bool> dock-revealed: false;
+    property <bool> show-full-dock: !self.auto-hide-active || self.dock-revealed;
+    property <length> btn-sz: root.compact ? 32px : 36px;
+    property <length> ico-sz: root.compact ? 16px : 18px;
+
+    property <bool> pointer-on-dock:
+        shell-ta.has-hover ||
+        btn-pin.hovered || btn-settings.hovered ||
+        btn-dir.hovered || btn-wide.hovered || btn-find.hovered ||
+        btn-save-as.hovered || btn-save.hovered || btn-open.hovered || btn-new.hovered;
+
+    changed view-mode => {
+        self.dock-revealed = false;
+    }
+
+    changed dock-pinned => {
+        if (!root.dock-pinned) {
+            self.dock-revealed = false;
+        }
+    }
+
+    changed pointer-on-dock => {
+        if (!self.pointer-on-dock && self.auto-hide-active && self.dock-revealed) {
+            self.dock-revealed = false;
+        }
+    }
+
+    width: self.show-full-dock ? dock-content.preferred-width : 76px;
+    height: self.show-full-dock ? (root.compact ? 44px : 50px) : 18px;
+    background: transparent;
+
+    // Tactile offset elevation rim (remains crisp under software renderer too)
+    Rectangle {
+        visible: root.show-full-dock;
+        x: 1px;
+        y: 3px;
+        width: parent.width - 2px;
+        height: parent.height;
+        border-radius: 20px;
+        background: Theme.c-rim-shadow;
+    }
+
+    // Full Elevated Floating Dock Pill
+    Rectangle {
+        visible: root.show-full-dock;
+        width: parent.width;
+        height: parent.height;
+        border-radius: 20px;
+        background: Theme.c-surface;
+        border-width: 1px;
+        border-color: Theme.c-dock-border;
+        drop-shadow-blur: 28px;
+        drop-shadow-offset-y: 8px;
+        drop-shadow-color: Theme.c-dock-shadow;
+
+        shell-ta := TouchArea {
+            enabled: root.show-full-dock;
+        }
+
+        dock-content := HorizontalLayout {
+            padding-left: root.compact ? 6px : 10px;
+            padding-right: root.compact ? 6px : 10px;
+            padding-top: root.compact ? 5px : 6px;
+            padding-bottom: root.compact ? 5px : 6px;
+            spacing: root.compact ? 2px : 4px;
+            alignment: center;
+
+            // Left group: Dock pin & Settings
+            btn-pin := IconButton {
+                width: root.btn-sz;
+                height: root.btn-sz;
+                icon-size: root.ico-sz;
+                icon: @image-url("../../../assets/icons/pin.svg");
+                active: root.dock-pinned;
+                tooltip: root.dock-pinned ? "ثابت نگه‌داشتن داک (فعال)" : "ثابت نگه‌داشتن داک";
+                clicked => { root.toggle-pin(); }
+            }
+            btn-settings := IconButton {
+                width: root.btn-sz;
+                height: root.btn-sz;
+                icon-size: root.ico-sz;
+                icon: @image-url("../../../assets/icons/settings.svg");
+                active: root.settings-open;
+                tooltip: "تنظیمات (Ctrl+,)";
+                clicked => { root.toggle-settings(); }
+            }
+
+            DockDivider {}
+
+            // Middle group: Reading direction, Wide reading, Find & Replace
+            btn-dir := IconButton {
+                width: root.btn-sz;
+                height: root.btn-sz;
+                icon-size: root.ico-sz;
+                icon: @image-url("../../../assets/icons/text-dir.svg");
+                active: !root.rtl-align;
+                tooltip: root.rtl-align ? "تغییر جهت متن (راست‌به‌چپ)" : "تغییر جهت متن (چپ‌به‌راست)";
+                clicked => { root.toggle-rtl(); }
+            }
+            btn-wide := IconButton {
+                width: root.btn-sz;
+                height: root.btn-sz;
+                icon-size: root.ico-sz;
+                icon: @image-url("../../../assets/icons/wide.svg");
+                active: root.wide-reading;
+                tooltip: "تمام‌عرض";
+                clicked => { root.toggle-wide(); }
+            }
+            btn-find := IconButton {
+                width: root.btn-sz;
+                height: root.btn-sz;
+                icon-size: root.ico-sz;
+                icon: @image-url("../../../assets/icons/search.svg");
+                active: root.find-open;
+                tooltip: "جست‌وجو (Ctrl+F)";
+                clicked => { root.toggle-find(); }
+            }
+
+            DockDivider {}
+
+            // Right group (RTL primary): Save As, Save, Open, New
+            btn-save-as := IconButton {
+                width: root.btn-sz;
+                height: root.btn-sz;
+                icon-size: root.ico-sz;
+                icon: @image-url("../../../assets/icons/save-as.svg");
+                tooltip: "ذخیره با نام (Ctrl+Shift+S)";
+                clicked => { root.save-as-doc(); }
+            }
+            btn-save := IconButton {
+                width: root.btn-sz;
+                height: root.btn-sz;
+                icon-size: root.ico-sz;
+                icon: @image-url("../../../assets/icons/save.svg");
+                fg: root.is-dirty ? Theme.c-accent : Theme.c-dim;
+                show-badge: root.is-dirty;
+                tooltip: "ذخیره (Ctrl+S)";
+                clicked => { root.save-doc(); }
+            }
+            btn-open := IconButton {
+                width: root.btn-sz;
+                height: root.btn-sz;
+                icon-size: root.ico-sz;
+                icon: @image-url("../../../assets/icons/folder.svg");
+                tooltip: "باز کردن فایل (Ctrl+O)";
+                clicked => { root.open-doc(); }
+            }
+            btn-new := IconButton {
+                width: root.btn-sz;
+                height: root.btn-sz;
+                icon-size: root.ico-sz;
+                icon: @image-url("../../../assets/icons/file-plus.svg");
+                tooltip: "سند جدید (Ctrl+N)";
+                clicked => { root.new-doc(); }
+            }
+        }
+    }
+
+    // Compact Bottom Handle Pill (when unpinned in Read mode)
+    Rectangle {
+        visible: !root.show-full-dock;
+        width: parent.width;
+        height: parent.height;
+        border-radius: 9px;
+        background: handle-ta.has-hover ? Theme.c-tint : Theme.c-surface;
+        border-width: 1px;
+        border-color: Theme.c-dock-border;
+        drop-shadow-blur: 12px;
+        drop-shadow-offset-y: 3px;
+        drop-shadow-color: Theme.c-dock-shadow;
+
+        Rectangle {
+            width: 34px;
+            height: 4px;
+            border-radius: 2px;
+            background: handle-ta.has-hover ? Theme.c-accent : Theme.c-dim;
+            x: (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2;
+        }
+
+        handle-ta := TouchArea {
+            enabled: !root.show-full-dock;
+            mouse-cursor: pointer;
+            changed has-hover => {
+                if (self.has-hover) {
+                    TooltipState.clear();
+                    root.dock-revealed = true;
+                }
+            }
+            clicked => {
+                TooltipState.clear();
+                root.dock-revealed = true;
+            }
+        }
+    }
+}

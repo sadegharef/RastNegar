@@ -1,0 +1,64 @@
+name: RastNegar
+options:
+  bundleIdPrefix: ir.rastnegar
+  deploymentTarget:
+    iOS: "15.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    MARKETING_VERSION: "3.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.9"
+    CLANG_CXX_LIBRARY: libc++
+    ENABLE_BITCODE: "NO"
+
+targets:
+  RastNegar:
+    type: application
+    platform: iOS
+    deploymentTarget: "15.0"
+    sources:
+      - path: RastNegarApp.swift
+      - path: Assets.xcassets
+    settings:
+      base:
+        PRODUCT_NAME: RastNegar
+        PRODUCT_BUNDLE_IDENTIFIER: ir.rastnegar.app
+        INFOPLIST_FILE: Info.plist
+        GENERATE_INFOPLIST_FILE: "NO"
+        SWIFT_OBJC_BRIDGING_HEADER: RastNegar-Bridging-Header.h
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1,2"
+        LIBRARY_SEARCH_PATHS:
+          - "$(inherited)"
+          - "$(PROJECT_DIR)/libs/$(PLATFORM_NAME)"
+        OTHER_LDFLAGS:
+          - "$(inherited)"
+          - "-lrastnegar_ios"
+          - "-lc++"
+          - "-ObjC"
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"
+        CODE_SIGN_IDENTITY: ""
+    dependencies:
+      - sdk: UIKit.framework
+      - sdk: Foundation.framework
+      - sdk: CoreGraphics.framework
+      - sdk: QuartzCore.framework
+      - sdk: CoreText.framework
+      - sdk: CoreFoundation.framework
+      - sdk: UniformTypeIdentifiers.framework
+      - sdk: Security.framework
+      - sdk: Metal.framework
+      - sdk: ImageIO.framework
+
+schemes:
+  RastNegar:
+    build:
+      targets:
+        RastNegar: all
+    run:
+      config: Debug
+    archive:
+      config: Release

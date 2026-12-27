@@ -1,0 +1,190 @@
+name: Build, Package & Release RastNegar
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Install Linux graphics and dialog libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxcb-shape0-dev libxcb-xfixes0-dev libxkbcommon-dev libfontconfig1-dev libgtk-3-dev
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+      - run: cargo test --workspace
+
+  build-windows:
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build release binary (with embedded icon & version info)
+        run: cargo build --release --bin rastnegar
+      - name: Ensure NSIS is installed
+        shell: pwsh
+        run: |
+          if (-not (Get-Command makensis -ErrorAction SilentlyContinue)) {
+            $nsisDir = "C:\Program Files (x86)\NSIS"
+            if (Test-Path "$nsisDir\makensis.exe") {
+              $nsisDir | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+            } else {
+              choco install nsis --no-progress -y
+              if (Test-Path "$nsisDir\makensis.exe") {
+                $nsisDir | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+              }
+            }
+          }
+      - name: Package Windows installer & portable binary
+        shell: pwsh
+        run: |
+          $versionLine = Select-String -Path "crates/rastnegar-app/Cargo.toml" -Pattern '^version\s*=\s*"([^"]+)"' | Select-Object -First 1
+          $version = $versionLine.Matches[0].Groups[1].Value
+          if (-not $version) { throw "Could not determine version from crates/rastnegar-app/Cargo.toml" }
+          New-Item -ItemType Directory -Force -Path "dist-pkg" | Out-Null
+          makensis "/DVERSION=$version" packaging\windows\rastnegar.nsi
+          Copy-Item "target/release/rastnegar.exe" "dist-pkg/rastnegar.exe" -Force
+          if (-not (Test-Path "dist-pkg/RastNegar-Setup.exe")) { throw "RastNegar-Setup.exe was not generated" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rastnegar-windows
+          if-no-files-found: error
+          path: |
+            dist-pkg/RastNegar-Setup.exe
+            dist-pkg/rastnegar.exe
+
+  build-linux:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Install Linux build and packaging dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libxcb-shape0-dev libxcb-xfixes0-dev libxkbcommon-dev libfontconfig1-dev libgtk-3-dev \
+            dpkg-dev python3-pil
+      - name: Build release binary
+        run: cargo build --release --bin rastnegar
+      - name: Package Debian (.deb) installer & portable tarball
+        run: |
+          sh packaging/linux/build-deb.sh
+          tar -czf dist-pkg/rastnegar-linux-amd64.tar.gz \
+            -C target/release rastnegar \
+            -C "$GITHUB_WORKSPACE" \
+            packaging/linux/rastnegar.desktop \
+            packaging/linux/rastnegar-markdown.xml \
+            packaging/linux/install-user.sh \
+            assets/branding/app-icon-512.png \
+            assets/branding/markdown-file-256.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rastnegar-linux
+          if-no-files-found: error
+          path: |
+            dist-pkg/rastnegar_*.deb
+            dist-pkg/rastnegar-linux-amd64.tar.gz
+
+  build-macos:
+    needs: test
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build release binary
+        run: cargo build --release --bin rastnegar
+      - name: Package macOS .app & .dmg
+        run: sh packaging/macos/build-dmg.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rastnegar-macos
+          if-no-files-found: error
+          path: dist-pkg/RastNegar-macOS.dmg
+
+  build-android:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "crates/rastnegar-android -> target"
+      - name: Install Android NDK and cargo-apk
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "ndk;27.2.12479018" "build-tools;35.0.0" "platforms;android-35"
+          echo "ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+          cargo install cargo-apk --locked
+      - name: Build Android APK
+        run: |
+          cargo apk build --manifest-path crates/rastnegar-android/Cargo.toml --release
+          mkdir -p dist-pkg
+          cp crates/rastnegar-android/target/release/apk/RastNegar-Android.apk dist-pkg/RastNegar-Android.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rastnegar-android
+          if-no-files-found: error
+          path: dist-pkg/RastNegar-Android.apk
+
+  build-ios:
+    needs: test
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios,aarch64-apple-ios-sim
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "crates/rastnegar-ios -> target"
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Build unsigned iOS app & Xcode project archive
+        run: bash packaging/ios/build-ios.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rastnegar-ios
+          if-no-files-found: error
+          path: dist-pkg/RastNegar-iOS.zip
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build-windows, build-linux, build-macos, build-android, build-ios]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist-pkg
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist-pkg/*
+          generate_release_notes: true
