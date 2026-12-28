@@ -90,7 +90,7 @@ sh packaging/macos/build-dmg.sh
 
 ### Android (`.apk`)
 ```bash
-# نیازمند Android NDK، cargo-apk و تارگت‌های aarch64-linux-android / armv7-linux-androideabi
+# نیازمند Android NDK، cargo-apk و تارگت aarch64-linux-android
 cargo apk build --manifest-path crates/rastnegar-android/Cargo.toml --release
 # خروجی: crates/rastnegar-android/target/release/apk/RastNegar-Android.apk
 ```
