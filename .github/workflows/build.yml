@@ -145,7 +145,36 @@ jobs:
           echo "ANDROID_NDK_ROOT=$NDK_PATH" >> "$GITHUB_ENV"
           cargo install cargo-apk --locked
       - name: Build Android APK
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
+          KEYSTORE_PATH="$RUNNER_TEMP/rastnegar-release.keystore"
+          trap 'rm -f "$KEYSTORE_PATH"' EXIT
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ] || [ -n "$ANDROID_KEYSTORE_PASSWORD" ]; then
+            if [ -z "$ANDROID_KEYSTORE_BASE64" ] || [ -z "$ANDROID_KEYSTORE_PASSWORD" ]; then
+              echo "::error::Both ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASSWORD must be set."
+              exit 1
+            fi
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 --decode > "$KEYSTORE_PATH"
+            export CARGO_APK_RELEASE_KEYSTORE="$KEYSTORE_PATH"
+            export CARGO_APK_RELEASE_KEYSTORE_PASSWORD="$ANDROID_KEYSTORE_PASSWORD"
+          else
+            echo "::warning::ANDROID_KEYSTORE_BASE64 not set; generating a temporary keystore for this build."
+            TEMP_PASS="$(openssl rand -hex 16)"
+            keytool -genkeypair \
+              -keystore "$KEYSTORE_PATH" \
+              -storetype PKCS12 \
+              -alias rastnegar-temp \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 365 \
+              -storepass "$TEMP_PASS" \
+              -keypass "$TEMP_PASS" \
+              -dname "CN=RastNegar CI,O=RastNegar,C=IR"
+            export CARGO_APK_RELEASE_KEYSTORE="$KEYSTORE_PATH"
+            export CARGO_APK_RELEASE_KEYSTORE_PASSWORD="$TEMP_PASS"
+          fi
           cargo apk build --manifest-path crates/rastnegar-android/Cargo.toml --release
           mkdir -p dist-pkg
           cp crates/rastnegar-android/target/release/apk/RastNegar-Android.apk dist-pkg/RastNegar-Android.apk

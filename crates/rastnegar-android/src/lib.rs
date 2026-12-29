@@ -60,7 +60,7 @@ pub fn resolve_initial_file() -> Option<PathBuf> {
 impl PlatformFileHost for AndroidHost {
     fn pick_open_file(&self) -> Option<PathBuf> {
         let (tx, rx) = mpsc::channel();
-        robius_file_picker::FileDialog::new()
+        if robius_file_picker::FileDialog::new()
             .add_filter("Markdown & Text", &["md", "markdown", "mkd", "txt"])
             .pick_file(move |result| {
                 let path = match result {
@@ -68,7 +68,11 @@ impl PlatformFileHost for AndroidHost {
                     _ => None,
                 };
                 let _ = tx.send(path);
-            });
+            })
+            .is_err()
+        {
+            return None;
+        }
         rx.recv().ok().flatten()
     }
 
