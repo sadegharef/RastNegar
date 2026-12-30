@@ -1,4 +1,5 @@
 target/
+dist-pkg/
 _site/
 .DS_Store
 Thumbs.db
