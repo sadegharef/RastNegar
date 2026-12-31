@@ -102,14 +102,23 @@ jobs:
             dist-pkg/rastnegar_*.deb
             dist-pkg/rastnegar-linux-amd64.tar.gz
 
-  build-macos:
+  build-apple:
     needs: test
     runs-on: macos-latest
+    concurrency:
+      group: rastnegar-macos-runner
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios,aarch64-apple-ios-sim
       - uses: Swatinem/rust-cache@v2
-      - name: Build release binary
+        with:
+          workspaces: |
+            . -> target
+            crates/rastnegar-ios -> target
+      - name: Build macOS release binary
         run: cargo build --release --bin rastnegar
       - name: Package macOS .app & .dmg
         run: sh packaging/macos/build-dmg.sh
@@ -118,6 +127,15 @@ jobs:
           name: rastnegar-macos
           if-no-files-found: error
           path: dist-pkg/RastNegar-macOS.dmg
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Build unsigned iOS app & Xcode project archive
+        run: bash packaging/ios/build-ios.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rastnegar-ios
+          if-no-files-found: error
+          path: dist-pkg/RastNegar-iOS.zip
 
   build-android:
     needs: test
@@ -184,30 +202,9 @@ jobs:
           if-no-files-found: error
           path: dist-pkg/RastNegar-Android.apk
 
-  build-ios:
-    needs: test
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: aarch64-apple-ios,aarch64-apple-ios-sim
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: "crates/rastnegar-ios -> target"
-      - name: Install XcodeGen
-        run: brew install xcodegen
-      - name: Build unsigned iOS app & Xcode project archive
-        run: bash packaging/ios/build-ios.sh
-      - uses: actions/upload-artifact@v4
-        with:
-          name: rastnegar-ios
-          if-no-files-found: error
-          path: dist-pkg/RastNegar-iOS.zip
-
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [build-windows, build-linux, build-macos, build-android, build-ios]
+    needs: [build-windows, build-linux, build-apple, build-android]
     runs-on: ubuntu-latest
     permissions:
       contents: write

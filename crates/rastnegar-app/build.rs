@@ -30,11 +30,11 @@ fn embed_windows_resources() {
         .to_string_lossy()
         .replace('\\', "/");
 
-    let version = env::var("CARGO_PKG_VERSION").unwrap_or_else(|_| "3.0.0".into());
+    let version = env::var("CARGO_PKG_VERSION").unwrap_or_else(|_| "1.0.0".into());
     let mut parts = version
         .split(['.', '-', '+'])
         .filter_map(|p| p.parse::<u16>().ok());
-    let major = parts.next().unwrap_or(3);
+    let major = parts.next().unwrap_or(1);
     let minor = parts.next().unwrap_or(0);
     let patch = parts.next().unwrap_or(0);
     let build = parts.next().unwrap_or(0);

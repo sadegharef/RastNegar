@@ -4,7 +4,7 @@
 
 راست‌نگار (RastNegar) یک نوت‌پد و بازکنندهٔ پیش‌فرض فایل‌های مارک‌داون فارسی (`.md`, `.markdown`, `.mkd`, `.mdown`, `.txt`) است که به‌صورت ۱۰۰٪ بومی با زبان Rust و فریم‌ورک Slint 1.19 (`renderer-software`) نوشته شده است. هدف راست‌نگار جایگزین کردن VS Code یا ابزارهای پایگاه دانش مثل Obsidian نیست؛ بلکه دقیقاً برای این ساخته شده که بازکنندهٔ فوری، سبک و بدون بهم‌ریختگی فایل‌های مارک‌داون فارسی در سیستم‌عامل باشد.
 
-RastNegar (v3.0.0) is a 100% pure native Rust + Slint 1.19 (`renderer-software`) Markdown notepad built specifically for Persian and RTL `.md` files. It avoids Electron, WebView, Node.js, cloud accounts, and file history libraries. Alongside native builds for Windows, Linux, macOS, Android, and iOS, RastNegar provides an offline-capable static Progressive Web App (PWA) at `https://sadegharef.github.io/RastNegar/app/`, which is the recommended experience for iPhone/iPad (Safari Add to Home Screen).
+RastNegar (v1.0.0) is a 100% pure native Rust + Slint 1.19 (`renderer-software`) Markdown notepad built specifically for Persian and RTL `.md` files. It avoids Electron, WebView, Node.js, cloud accounts, and file history libraries. Alongside native builds for Windows, Linux, macOS, Android, and iOS, RastNegar provides an offline-capable static Progressive Web App (PWA) at `https://sadegharef.github.io/RastNegar/app/`, which is the recommended experience for iPhone/iPad (Safari Add to Home Screen).
 
 ## Canonical URLs
 

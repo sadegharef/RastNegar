@@ -13,7 +13,7 @@
 ## پیوندهای مخزن و دانلود / Repository & Downloads
 
 - [مخزن GitHub](https://github.com/sadegharef/RastNegar): سورس‌کد کامل Rust و مستندات ساخت.
-- [آخرین نسخه و فایل‌های نصبی (Releases)](https://github.com/sadegharef/RastNegar/releases/latest): بسته‌های آمادهٔ نصب `v3.0.0`:
+- [آخرین نسخه و فایل‌های نصبی (Releases)](https://github.com/sadegharef/RastNegar/releases/latest): بسته‌های آمادهٔ نصب `v1.0.0`:
   - Windows: `RastNegar-Setup.exe` (نصاب بدون نیاز به ادمین) و `rastnegar.exe` (پرتابل)
   - Linux: `rastnegar_*.deb` و `rastnegar-linux-amd64.tar.gz`
   - macOS: `RastNegar-macOS.dmg`
@@ -27,4 +27,4 @@
 - **پشتیبانی فارسی و RTL:** چیدمان راست‌به‌چپ بومی، نمایش صحیح متن‌های ترکیبی فارسی و انگلیسی، بلوک‌های کد چپ‌به‌راست (LTR) و جست‌وجوی هوشمند فارسی (یکسان‌سازی `ی`/`ي` و `ک`/`ك` و حذف اعراب).
 - **قلم‌ها و ظاهر (Typography & Themes):** ۵ قلم فارسی تعبیه‌شده (Vazirmatn، Shabnam، Sahel، Samim، Parastoo)، ۳ پوسته (کاغذی، روشن، تیره) و ۷ پالت رنگ.
 - **فلسفهٔ Notepad واقعی:** باز کردن فایل محلی، نمای دوگانه (مطالعه در راست، ویرایشگر در چپ)، ذخیرهٔ مستقیم روی همان فایل، تشخیص تغییر خارجی فایل روی دیسک و ثبت آیکون اختصاصی `.md` به‌عنوان برنامهٔ پیش‌فرض سیستم‌عامل.
-- **نسخه / Version:** `3.0.0` (رایگان و متن‌باز).
+- **نسخه / Version:** `1.0.0` (رایگان و متن‌باز).

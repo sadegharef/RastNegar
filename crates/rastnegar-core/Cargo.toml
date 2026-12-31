@@ -1,6 +1,6 @@
 [package]
 name = "rastnegar-core"
-version = "3.0.0"
+version = "1.0.0"
 edition = "2021"
 description = "Pure Rust Markdown block parser, Persian editor utilities, local document I/O, and zero-history prefs for RastNegar"
 

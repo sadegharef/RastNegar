@@ -2,7 +2,7 @@
 
 [package]
 name = "rastnegar-ios"
-version = "3.0.0"
+version = "1.0.0"
 edition = "2021"
 description = "Pure Native Rust iOS static library entry point for RastNegar"
 

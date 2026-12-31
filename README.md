@@ -69,7 +69,7 @@ cargo test --workspace
 cargo build --release --bin rastnegar
 # نیازمند NSIS 3+ در PATH:
 New-Item -ItemType Directory -Force -Path dist-pkg | Out-Null
-makensis /DVERSION=3.0.0 packaging\windows\rastnegar.nsi
+makensis /DVERSION=1.0.0 packaging\windows\rastnegar.nsi
 # خروجی: dist-pkg\RastNegar-Setup.exe
 ```
 
@@ -78,7 +78,7 @@ makensis /DVERSION=3.0.0 packaging\windows\rastnegar.nsi
 # نیازمند libxcb-shape0-dev libxcb-xfixes0-dev libxkbcommon-dev libfontconfig1-dev libgtk-3-dev dpkg-dev python3-pil
 cargo build --release --bin rastnegar
 sh packaging/linux/build-deb.sh
-# خروجی: dist-pkg/rastnegar_3.0.0_amd64.deb
+# خروجی: dist-pkg/rastnegar_1.0.0_amd64.deb
 ```
 
 ### macOS (Binary + `.dmg`)

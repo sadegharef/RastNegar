@@ -3,16 +3,16 @@
 ; Registers distinct Markdown (.md) file icon and Windows Default Apps capabilities.
 ;
 ; Build from repo root:
-;   makensis /DVERSION=3.0.0 packaging\windows\rastnegar.nsi
+;   makensis /DVERSION=1.0.0 packaging\windows\rastnegar.nsi
 ; Or override input/output paths:
-;   makensis /DVERSION=3.0.0 /DEXE_PATH=target\release\rastnegar.exe /DOUT_FILE=dist-pkg\RastNegar-Setup.exe packaging\windows\rastnegar.nsi
+;   makensis /DVERSION=1.0.0 /DEXE_PATH=target\release\rastnegar.exe /DOUT_FILE=dist-pkg\RastNegar-Setup.exe packaging\windows\rastnegar.nsi
 
 Unicode True
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
 
 !ifndef VERSION
-  !define VERSION "3.0.0"
+  !define VERSION "1.0.0"
 !endif
 !ifndef EXE_PATH
   !define EXE_PATH "..\..\target\release\rastnegar.exe"
