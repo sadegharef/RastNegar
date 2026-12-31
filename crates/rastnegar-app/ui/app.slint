@@ -49,6 +49,7 @@ export component MainWindow inherits Window {
     in-out property <string> default-mode: "split";
     in-out property <int> font-size-px: 17;
     in-out property <bool> wide-reading: false;
+    in-out property <bool> sync-scroll: true;
     in-out property <bool> auto-save: true;
     in-out property <bool> rtl-align: true;
     in-out property <bool> dock-pinned: true;
@@ -68,8 +69,75 @@ export component MainWindow inherits Window {
     in-out property <bool> settings-open: false;
     in-out property <[MdBlock]> blocks: [];
 
+    // Internal sync-scroll coordination
+    property <string> scroll-leader: "";
+    property <length> synced-editor-y: 0px;
+    property <length> synced-reader-y: 0px;
+    property <string> prev-view-mode: "split";
+
     // Responsive breakpoint
     property <bool> compact: root.width < 820px;
+
+    function sync-editor-from-reader() {
+        if (!root.sync-scroll || root.view-mode != "split") {
+            return;
+        }
+        if (reader-scroll.content-height <= reader-scroll.height + 1px) {
+            return;
+        }
+        root.synced-editor-y = -Math.max(0px, editor-scroll.content-height - editor-scroll.height)
+            * Math.clamp(-reader-scroll.content-y / Math.max(1px, reader-scroll.content-height - reader-scroll.height), 0.0, 1.0);
+        if (editor-scroll.content-y - root.synced-editor-y >= 0.5px || root.synced-editor-y - editor-scroll.content-y >= 0.5px) {
+            editor-scroll.content-y = root.synced-editor-y;
+        }
+    }
+
+    function sync-reader-from-editor() {
+        if (!root.sync-scroll || root.view-mode != "split") {
+            return;
+        }
+        if (editor-scroll.content-height <= editor-scroll.height + 1px) {
+            return;
+        }
+        root.synced-reader-y = -Math.max(0px, reader-scroll.content-height - reader-scroll.height)
+            * Math.clamp(-editor-scroll.content-y / Math.max(1px, editor-scroll.content-height - editor-scroll.height), 0.0, 1.0);
+        if (reader-scroll.content-y - root.synced-reader-y >= 0.5px || root.synced-reader-y - reader-scroll.content-y >= 0.5px) {
+            reader-scroll.content-y = root.synced-reader-y;
+        }
+    }
+
+    public function reset-scroll-positions() {
+        root.scroll-leader = "";
+        root.synced-editor-y = 0px;
+        root.synced-reader-y = 0px;
+        editor-scroll.content-y = 0px;
+        reader-scroll.content-y = 0px;
+    }
+
+    changed sync-scroll => {
+        if (root.sync-scroll && root.view-mode == "split") {
+            if (reader-scroll.content-y < 0px || editor-scroll.content-y >= 0px) {
+                root.scroll-leader = "reader";
+                root.sync-editor-from-reader();
+            } else {
+                root.scroll-leader = "editor";
+                root.sync-reader-from-editor();
+            }
+        }
+    }
+
+    changed view-mode => {
+        if (root.view-mode == "split" && root.sync-scroll) {
+            if (root.prev-view-mode == "read") {
+                root.scroll-leader = "reader";
+                root.sync-editor-from-reader();
+            } else if (root.prev-view-mode == "edit") {
+                root.scroll-leader = "editor";
+                root.sync-reader-from-editor();
+            }
+        }
+        root.prev-view-mode = root.view-mode;
+    }
 
     // Callbacks into Rust
     callback new-doc;
@@ -88,6 +156,7 @@ export component MainWindow inherits Window {
     callback set-font(string);
     callback set-font-size(int);
     callback set-wide-reading(bool);
+    callback set-sync-scroll(bool);
     callback set-auto-save(bool);
     callback set-rtl-align(bool);
     callback set-dock-pinned(bool);
@@ -594,6 +663,22 @@ export component MainWindow inherits Window {
                             content-width: self.width;
                             content-height: Math.max(self.height, editor-inner.preferred-height);
 
+                            flicked => {
+                                root.scroll-leader = "editor";
+                                root.sync-reader-from-editor();
+                            }
+
+                            changed content-y => {
+                                if (!root.sync-scroll || root.view-mode != "split") {
+                                    return;
+                                }
+                                if (root.scroll-leader == "reader" && editor-scroll.content-y - root.synced-editor-y < 1.5px && root.synced-editor-y - editor-scroll.content-y < 1.5px) {
+                                    return;
+                                }
+                                root.scroll-leader = "editor";
+                                root.sync-reader-from-editor();
+                            }
+
                             TouchArea {
                                 width: editor-scroll.width;
                                 height: Math.max(editor-scroll.height, editor-inner.preferred-height);
@@ -662,6 +747,22 @@ export component MainWindow inherits Window {
                         interactive: true;
                         content-width: self.width;
                         content-height: Math.max(self.height, paper-outer.preferred-height);
+
+                        flicked => {
+                            root.scroll-leader = "reader";
+                            root.sync-editor-from-reader();
+                        }
+
+                        changed content-y => {
+                            if (!root.sync-scroll || root.view-mode != "split") {
+                                return;
+                            }
+                            if (root.scroll-leader == "editor" && reader-scroll.content-y - root.synced-reader-y < 1.5px && root.synced-reader-y - reader-scroll.content-y < 1.5px) {
+                                return;
+                            }
+                            root.scroll-leader = "reader";
+                            root.sync-editor-from-reader();
+                        }
 
                         paper-outer := VerticalLayout {
                             width: reader-scroll.width;
@@ -1144,7 +1245,12 @@ export component MainWindow inherits Window {
                             }
                             clicked => {
                                 TooltipState.clear();
+                                root.scroll-leader = "reader";
                                 reader-scroll.content-y = 0px;
+                                if (root.sync-scroll && root.view-mode == "split") {
+                                    root.synced-editor-y = 0px;
+                                    editor-scroll.content-y = 0px;
+                                }
                             }
                         }
                     }
@@ -1161,6 +1267,7 @@ export component MainWindow inherits Window {
                     is-dirty: root.is-dirty;
                     find-open: root.find-open;
                     wide-reading: root.wide-reading;
+                    sync-scroll: root.sync-scroll;
                     rtl-align: root.rtl-align;
                     settings-open: root.settings-open;
                     dock-pinned: root.dock-pinned;
@@ -1171,6 +1278,7 @@ export component MainWindow inherits Window {
                     save-as-doc => { root.save-as-doc(); }
                     toggle-find => { root.find-open = !root.find-open; }
                     toggle-wide => { root.set-wide-reading(!root.wide-reading); }
+                    toggle-sync-scroll => { root.set-sync-scroll(!root.sync-scroll); }
                     toggle-rtl => { root.set-rtl-align(!root.rtl-align); }
                     toggle-settings => { root.settings-open = !root.settings-open; }
                     toggle-pin => { root.set-dock-pinned(!root.dock-pinned); }

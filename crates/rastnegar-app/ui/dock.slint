@@ -23,6 +23,7 @@ export component FloatingDock inherits Rectangle {
     in property <bool> is-dirty: false;
     in property <bool> find-open: false;
     in property <bool> wide-reading: false;
+    in property <bool> sync-scroll: true;
     in property <bool> rtl-align: true;
     in property <bool> settings-open: false;
     in property <bool> dock-pinned: true;
@@ -33,6 +34,7 @@ export component FloatingDock inherits Rectangle {
     callback save-as-doc;
     callback toggle-find;
     callback toggle-wide;
+    callback toggle-sync-scroll;
     callback toggle-rtl;
     callback toggle-settings;
     callback toggle-pin;
@@ -46,7 +48,7 @@ export component FloatingDock inherits Rectangle {
     property <bool> pointer-on-dock:
         shell-ta.has-hover ||
         btn-pin.hovered || btn-settings.hovered ||
-        btn-dir.hovered || btn-wide.hovered || btn-find.hovered ||
+        btn-dir.hovered || btn-layout.hovered || btn-find.hovered ||
         btn-save-as.hovered || btn-save.hovered || btn-open.hovered || btn-new.hovered;
 
     changed view-mode => {
@@ -137,14 +139,24 @@ export component FloatingDock inherits Rectangle {
                 tooltip: root.rtl-align ? "تغییر جهت متن (راست‌به‌چپ)" : "تغییر جهت متن (چپ‌به‌راست)";
                 clicked => { root.toggle-rtl(); }
             }
-            btn-wide := IconButton {
+            btn-layout := IconButton {
                 width: root.btn-sz;
                 height: root.btn-sz;
                 icon-size: root.ico-sz;
-                icon: @image-url("../../../assets/icons/wide.svg");
-                active: root.wide-reading;
-                tooltip: "تمام‌عرض";
-                clicked => { root.toggle-wide(); }
+                icon: root.view-mode == "split"
+                    ? @image-url("../../../assets/icons/sync-scroll.svg")
+                    : @image-url("../../../assets/icons/wide.svg");
+                active: root.view-mode == "split" ? root.sync-scroll : root.wide-reading;
+                tooltip: root.view-mode == "split"
+                    ? (root.sync-scroll ? "همگام‌سازی اسکرول (فعال)" : "همگام‌سازی اسکرول (خاموش)")
+                    : "تمام‌عرض";
+                clicked => {
+                    if (root.view-mode == "split") {
+                        root.toggle-sync-scroll();
+                    } else {
+                        root.toggle-wide();
+                    }
+                }
             }
             btn-find := IconButton {
                 width: root.btn-sz;

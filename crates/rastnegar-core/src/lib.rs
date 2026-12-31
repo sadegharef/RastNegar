@@ -179,6 +179,7 @@ fn main() {}
             font: "ComicSans".into(),
             font_size: 99,
             wide_reading: true,
+            sync_scroll: false,
             auto_save: false,
             rtl_align: false,
             dock_pinned: false,
@@ -192,6 +193,7 @@ fn main() {}
         assert_eq!(loaded.font_size, 26);
         assert_eq!(loaded.default_mode, "split");
         assert!(loaded.wide_reading);
+        assert!(!loaded.sync_scroll);
         assert!(!loaded.auto_save);
         assert!(!loaded.rtl_align);
         assert!(!loaded.dock_pinned);
@@ -201,5 +203,14 @@ fn main() {}
         assert!(!raw.contains("recent"));
         assert!(!raw.contains("docs"));
         assert!(!raw.contains("path"));
+    }
+
+    #[test]
+    fn prefs_defaults_sync_scroll_when_missing_in_legacy_json() {
+        let dir = tempdir().unwrap();
+        let path = dir.path().join("prefs.json");
+        std::fs::write(&path, r#"{"theme":"warm","font":"Vazirmatn","font_size":17}"#).unwrap();
+        let loaded = load_prefs(&path);
+        assert!(loaded.sync_scroll);
     }
 }

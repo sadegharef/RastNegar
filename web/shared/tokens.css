@@ -356,6 +356,10 @@ a {
   -webkit-mask-image: url("../assets/icons/split.svg");
   mask-image: url("../assets/icons/split.svg");
 }
+.rn-icon--sync-scroll {
+  -webkit-mask-image: url("../assets/icons/sync-scroll.svg");
+  mask-image: url("../assets/icons/sync-scroll.svg");
+}
 .rn-icon--text-dir {
   -webkit-mask-image: url("../assets/icons/text-dir.svg");
   mask-image: url("../assets/icons/text-dir.svg");

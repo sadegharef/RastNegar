@@ -47,6 +47,7 @@ function loadPrefs() {
     fontSize: 17,
     defaultMode: isTouchMobile() ? "read" : "split",
     wideReading: false,
+    syncScroll: true,
     rtlAlign: true,
     dockPinned: true,
   };
@@ -64,6 +65,7 @@ function loadPrefs() {
           : defaults.fontSize,
       defaultMode: VALID_MODES.has(parsed.defaultMode) ? parsed.defaultMode : defaults.defaultMode,
       wideReading: Boolean(parsed.wideReading),
+      syncScroll: parsed.syncScroll !== false,
       rtlAlign: parsed.rtlAlign !== false,
       dockPinned: parsed.dockPinned !== false,
     };
@@ -83,6 +85,7 @@ function savePrefs(prefs) {
         fontSize: prefs.fontSize,
         defaultMode: prefs.defaultMode,
         wideReading: prefs.wideReading,
+        syncScroll: prefs.syncScroll,
         rtlAlign: prefs.rtlAlign,
         dockPinned: prefs.dockPinned,
       })
@@ -154,6 +157,7 @@ const btnSave = document.getElementById("btn-save");
 const btnSaveAs = document.getElementById("btn-save-as");
 const btnFind = document.getElementById("btn-find");
 const btnWide = document.getElementById("btn-wide");
+const btnSync = document.getElementById("btn-sync");
 const btnDir = document.getElementById("btn-dir");
 const btnSettings = document.getElementById("btn-settings");
 const btnPin = document.getElementById("btn-pin");
@@ -218,6 +222,15 @@ function applyPreferencesUI() {
   btnWide.classList.toggle("is-active", prefs.wideReading);
   btnWide.setAttribute("aria-pressed", String(prefs.wideReading));
 
+  const isSplit = state.viewMode === "split";
+  btnWide.hidden = isSplit;
+  btnSync.hidden = !isSplit;
+  btnSync.classList.toggle("is-active", prefs.syncScroll);
+  btnSync.setAttribute("aria-pressed", String(prefs.syncScroll));
+  btnSync.dataset.tooltip = prefs.syncScroll
+    ? "همگام‌سازی اسکرول (فعال)"
+    : "همگام‌سازی اسکرول (خاموش)";
+
   btnDir.classList.toggle("is-active", !prefs.rtlAlign);
   btnDir.setAttribute("aria-pressed", String(!prefs.rtlAlign));
   btnDir.dataset.tooltip = prefs.rtlAlign
@@ -276,6 +289,7 @@ function updateWindowTitle() {
 }
 
 function setViewMode(mode) {
+  const prevMode = state.viewMode;
   const resolved = isTouchMobile() && mode === "split" ? "read" : VALID_MODES.has(mode) ? mode : "split";
   state.viewMode = resolved;
   state.dockRevealed = false;
@@ -285,8 +299,16 @@ function setViewMode(mode) {
     btn.classList.toggle("is-active", active);
     btn.setAttribute("aria-selected", String(active));
   });
+  const isSplit = resolved === "split";
+  btnWide.hidden = isSplit;
+  btnSync.hidden = !isSplit;
   updateDockVisibility();
   updateProgressRail();
+  if (isSplit && prefs.syncScroll && (prevMode === "read" || prevMode === "edit")) {
+    requestAnimationFrame(() => {
+      syncScrollFrom(prevMode === "read" ? "reader" : "editor");
+    });
+  }
 }
 
 function renderDocument() {
@@ -456,11 +478,46 @@ function confirmIfDirty(action) {
   confirmModal.hidden = false;
 }
 
+// =========================================================
+// Synchronized Scroll (Split Mode)
+// =========================================================
+let syncLeader = null;
+let syncLeaderTimer = null;
+
+function claimSyncLeader(source) {
+  syncLeader = source;
+  clearTimeout(syncLeaderTimer);
+  syncLeaderTimer = setTimeout(() => {
+    syncLeader = null;
+  }, 140);
+}
+
+function syncScrollFrom(source) {
+  if (!prefs.syncScroll || state.viewMode !== "split") return;
+  const src = source === "reader" ? readerScroll : editorInput;
+  const dst = source === "reader" ? editorInput : readerScroll;
+  const maxSrc = src.scrollHeight - src.clientHeight;
+  const maxDst = dst.scrollHeight - dst.clientHeight;
+  if (maxSrc <= 1 || maxDst <= 0) return;
+  const ratio = Math.max(0, Math.min(1, src.scrollTop / maxSrc));
+  const target = ratio * maxDst;
+  if (Math.abs(dst.scrollTop - target) >= 1) {
+    dst.scrollTop = target;
+  }
+}
+
+["wheel", "touchstart", "pointerdown"].forEach((evt) => {
+  readerScroll.addEventListener(evt, () => claimSyncLeader("reader"), { passive: true });
+  editorInput.addEventListener(evt, () => claimSyncLeader("editor"), { passive: true });
+});
+
 function doNewDoc() {
   editorInput.value = "";
   state.fileName = "بدون نام.md";
   setDirty(false, "سند جدید");
   renderDocument();
+  readerScroll.scrollTop = 0;
+  editorInput.scrollTop = 0;
   if (state.viewMode === "read") {
     setViewMode(isTouchMobile() ? "edit" : "split");
   }
@@ -477,6 +534,7 @@ function openFileObject(file) {
     setStatus("باز شد", "saved");
     renderDocument();
     readerScroll.scrollTop = 0;
+    editorInput.scrollTop = 0;
   };
   reader.onerror = () => {
     setStatus("خطا در خواندن فایل", "error");
@@ -602,9 +660,30 @@ document.querySelectorAll(".fmt-chip[data-snippet]").forEach((chip) => {
   });
 });
 
-// Reader scroll progress & back-to-top
-readerScroll.addEventListener("scroll", updateProgressRail, { passive: true });
+// Reader & Editor scroll progress, sync, & back-to-top
+readerScroll.addEventListener(
+  "scroll",
+  () => {
+    updateProgressRail();
+    if (syncLeader !== "editor") {
+      claimSyncLeader("reader");
+      syncScrollFrom("reader");
+    }
+  },
+  { passive: true }
+);
+editorInput.addEventListener(
+  "scroll",
+  () => {
+    if (syncLeader !== "reader") {
+      claimSyncLeader("editor");
+      syncScrollFrom("editor");
+    }
+  },
+  { passive: true }
+);
 backToTopBtn.addEventListener("click", () => {
+  claimSyncLeader("reader");
   readerScroll.scrollTo({ top: 0, behavior: "smooth" });
 });
 
@@ -646,6 +725,16 @@ btnWide.addEventListener("click", () => {
   prefs.wideReading = !prefs.wideReading;
   savePrefs(prefs);
   applyPreferencesUI();
+});
+btnSync.addEventListener("click", () => {
+  prefs.syncScroll = !prefs.syncScroll;
+  savePrefs(prefs);
+  applyPreferencesUI();
+  if (prefs.syncScroll && state.viewMode === "split") {
+    const source = readerScroll.scrollTop > 0 || editorInput.scrollTop === 0 ? "reader" : "editor";
+    claimSyncLeader(source);
+    syncScrollFrom(source);
+  }
 });
 btnDir.addEventListener("click", () => {
   prefs.rtlAlign = !prefs.rtlAlign;

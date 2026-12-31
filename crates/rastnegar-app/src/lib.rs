@@ -211,6 +211,7 @@ impl AppModel {
         ui.set_read_font(SharedString::from(self.prefs.font.as_str()));
         ui.set_font_size_px(self.prefs.font_size as i32);
         ui.set_wide_reading(self.prefs.wide_reading);
+        ui.set_sync_scroll(self.prefs.sync_scroll);
         ui.set_auto_save(self.prefs.auto_save);
         ui.set_rtl_align(self.prefs.rtl_align);
         ui.set_dock_pinned(self.prefs.dock_pinned);
@@ -322,6 +323,7 @@ impl AppModel {
                 ui.set_editor_text(SharedString::from(self.content.as_str()));
                 ui.set_banner_text(SharedString::from(""));
                 ui.set_banner_is_error(false);
+                ui.invoke_reset_scroll_positions();
                 if ui.get_view_mode() == "edit" {
                     // Release old document's rendered block tree immediately.
                     self.clear_blocks();
@@ -395,6 +397,7 @@ impl AppModel {
         ui.set_banner_text(SharedString::from(""));
         ui.set_banner_is_error(false);
         ui.set_view_mode(SharedString::from(self.prefs.default_mode.as_str()));
+        ui.invoke_reset_scroll_positions();
         self.clear_blocks();
         self.sync_header(ui);
         self.refresh_preview(ui);
@@ -647,6 +650,17 @@ pub fn run_app(host: Box<dyn PlatformFileHost>, initial_file: Option<PathBuf>) {
             model
                 .borrow_mut()
                 .update_prefs(&ui, |p| p.wide_reading = enabled);
+        });
+    }
+
+    {
+        let model = Rc::clone(&model);
+        let ui_weak = ui.as_weak();
+        ui.on_set_sync_scroll(move |enabled| {
+            let Some(ui) = ui_weak.upgrade() else { return };
+            model
+                .borrow_mut()
+                .update_prefs(&ui, |p| p.sync_scroll = enabled);
         });
     }
 
